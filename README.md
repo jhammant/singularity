@@ -26,7 +26,8 @@ re-implementing their work are ours.
 7. Weak links: the slowest tasks set the pace
 8. The playground: every dial in one place, with shareable links
 9. The 216 futures: the paper's grid of cases, and how the headline share moves with measurement error
-10. Pacing the frontier: freezing inputs versus waiting before using new models
+10. Pacing the frontier: freezing inputs versus waiting before using new models, and why a brake
+    that starts later has to be harder (our extension: the paper tests one start date)
 11. How could this be wrong: the authors' four caveats, plus two of ours
 12. The verdict: our reading, kept separate from the authors' own bottom line
 13. Sources, method and glossary
@@ -79,7 +80,8 @@ published tables and figures.
 | `design/og-card.html` | Source for the share image `public/og.png` (instructions are in the file) |
 
 A scenario is stored in the URL hash (for example `#mode=constant&lambda=1&sK=0.9&v=1`), so any
-link copied from the playground reopens the same settings.
+link copied from the playground reopens the same settings. A pacing policy and its start date travel
+the same way (`#policy=cut&cut=46&start=2027.5&v=1` is a cut from July 2027).
 
 ## Method and caveats
 

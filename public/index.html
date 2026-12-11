@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Are we at the singularity? An interactive guide to the economics of self-improving AI</title>
-<meta name="description" content="A plain-English, hands-on guide to the paper “Recursive Self-Improvement and the Pace of AI Progress”. Move the dials and see when AI capability could explode, settle, or be paced.">
+<meta name="description" content="Our hands-on, plain-English reading of the paper “Recursive Self-Improvement and the Pace of AI Progress”: not at the end point, but probably on the way in.">
 <link rel="canonical" href="https://singularity.hammantlabs.com/">
 <meta name="theme-color" content="#05060b">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Are we at the singularity?">
 <meta property="og:title" content="Are we at the singularity?">
-<meta property="og:description" content="Not literally. But a new economics paper argues we may be in the foothills of a very fast climb. Play with its numbers and judge for yourself.">
+<meta property="og:description" content="Not at the end point, but probably on the way in. That is our reading of a new economics paper, and the later the brake, the harder it has to be. Play with its numbers and judge for yourself.">
 <meta property="og:url" content="https://singularity.hammantlabs.com/">
 <meta property="og:image" content="https://singularity.hammantlabs.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Are we at the singularity?">
-<meta name="twitter:description" content="An interactive, plain-English guide to the economics of self-improving AI. Move the dials and see when capability could explode, settle, or be paced.">
+<meta name="twitter:description" content="Not at the end point, but probably on the way in: our reading of a new economics paper on self-improving AI. Move the dials and see how hard the brake would have to be.">
 <meta name="twitter:image" content="https://singularity.hammantlabs.com/og.png">
 <meta name="twitter:image:alt" content="Glowing curves of AI capability bend upwards from today’s score of 186 towards a horizon line at 300.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -73,13 +73,13 @@
   <div class="hero-chart" id="hero-chart" aria-hidden="true"></div>
   <div class="hero-copy">
     <h1 id="hero-title">Are we at the singularity?</h1>
-    <p class="hero-answer">Not yet, and not literally. But a new economics paper argues we may be in the foothills of a very fast climb. In most of the futures it examines, AI crosses a line by the end of 2028 that sits as far above today’s best models as they sit above a 2019 system that could barely string a few sentences together.</p>
+    <p class="hero-answer">Not at the end point, but probably on the way in. That is our reading of a new economics paper, not its authors’ words. In most of the futures it examines the take-off has already begun, and it would take something dramatic to stop it: the longer that is left, the more dramatic. In 69% of them, AI crosses a line by the end of 2028 that sits as far above today’s best models as they sit above a 2019 system that could barely string a few sentences together.</p>
     <p class="hero-meta">A plain-English guide to <a href="https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf" rel="noopener"><cite>Recursive Self-Improvement and the Pace of AI Progress</cite></a> (Jones, Hermle, Jones, Korinek, Tonetti and McCrory, December 2026), with every number yours to change.</p>
     <p class="hero-actions">
       <a class="btn btn-solid" href="#playground">Play with the numbers</a>
       <a class="btn" href="#verdict">Read the verdict</a>
     </p>
-    <p class="hero-foot">“Most” means 69% of the 216 combinations of assumptions the authors tried. That is a count of cases, not a probability. This is an independent explainer, not affiliated with or endorsed by Anthropic or the paper’s authors.</p>
+    <p class="hero-foot">“Most” is 121 of the 216 combinations of assumptions the authors tried: the ones that end in an explosion when we re-run their model. The 69% is the paper’s own count. Both are counts of cases, not probabilities. This is an independent explainer, not affiliated with or endorsed by Anthropic or the paper’s authors.</p>
   </div>
   <p class="hero-key" aria-hidden="true"><span><i class="k k-dot"></i>Real models</span><span><i class="k k-line"></i>Runs of the paper’s model</span><span><i class="k k-hz"></i>The horizon, a score of 300</span></p>
 </section>
@@ -446,8 +446,8 @@
 <section class="sec" id="pacing" aria-labelledby="pacing-h">
   <div class="prose">
     <h2 id="pacing-h">Pacing the frontier</h2>
-    <p class="lead">In the model, freezing budgets can delay an explosion but cannot prevent one. A short wait before putting each new model to work on AI research can do as much, because it acts on the loop itself.</p>
-    <p>“Acceleration is a choice,” the authors write. The paths so far assume labs keep growing their compute and staff and use every new model for research straight away. The paper tests two ways to slow down.</p>
+    <p class="lead">In the model, freezing budgets can delay an explosion but cannot prevent one. A short wait before putting each new model to work on AI research can do as much, because it acts on the loop itself. Whatever the policy, the later it starts, the harder it has to brake.</p>
+    <p>“Acceleration is a choice,” the authors write. The paths so far assume labs keep growing their compute and staff and use every new model for research straight away. The paper tests two ways to slow down, both starting on 1 January 2027.</p>
     <p><strong>Squeeze the inputs.</strong> Freeze compute and headcount from January 2027, or cut them in half and keep shrinking them. A freeze removes the push from growing budgets but leaves the loop running. If the loop was already winning, it still wins, only later. To stop an explosion the inputs have to shrink every year, fast enough to offset the feedback: about 46% a year in the paper’s worked example.</p>
     <p><strong>Slow the loop.</strong> Wait a set time before using each new model for AI research. The frontier still gets harder to push at once, while the help from better AI arrives late. And the faster progress runs, the further behind the working model falls: at today’s pace a one-month wait means using a model 2.7 points behind the frontier; at 120 points a year it is 10 points behind. The policy tightens by itself.</p>
   </div>
@@ -455,7 +455,7 @@
   <figure class="figure" id="fig-policy">
     <figcaption class="figure-head">
       <h3 class="figure-title">Try a policy on your scenario</h3>
-      <p class="figure-sub">Your scenario from the playground, with and without pacing from 1 January 2027.</p>
+      <p class="figure-sub">Your scenario from the playground, with and without pacing. Pick a policy and the date it starts. The paper uses 1 January 2027.</p>
     </figcaption>
     <div class="figure-body has-controls">
       <div class="controls" data-controls></div>
@@ -465,7 +465,7 @@
         <div data-legend></div><div data-plot class="ph-l"></div><div data-table></div>
       </div>
     </div>
-    <p class="figure-note">In the paper’s worked example (rising share, λ = 0.5, <em>c</em> = 6), waits of 1, 2, 3, 6 and 12 months push the date of 300 back by 5, 8, 11, 17 and 27 months. With any wait there is no date of infinity, though growth can keep speeding up.</p>
+    <p class="figure-note">In the paper’s worked example (rising share, λ = 0.5, <em>c</em> = 6), waits of 1, 2, 3, 6 and 12 months from 1 January 2027 push the date of 300 back by 5, 8, 11, 17 and 27 months. With any wait there is no date of infinity, though growth can keep speeding up. Other start dates are our own runs of the same model.</p>
   </figure>
 
   <div class="prose">
@@ -490,6 +490,42 @@
       <li><strong>A one-month wait matches a permanent freeze in the explosive cases.</strong> Both delay 300 by a median of 3.4 months. A three-month wait more than doubles that.</li>
       <li><strong>Nobody knows which case we are in, so the two may work best together.</strong> With a freeze and a three-month wait, 20% of cases still reach 300 by the end of 2028, down from 69% (shares of the grid, not probabilities).</li>
     </ul>
+    <h3 id="later-h">What if pacing starts later?</h3>
+    <p><span class="tag">Our extension</span> The paper tests one start date, 1 January 2027. Its model runs just as well from any other, so we tried later ones. The result is simple and uncomfortable: the later the brake goes on, the harder it has to be.</p>
+    <p>Take the worked example again. To stop the explosion from January 2027, compute and staff have to be halved and then shrink by 46% a year. Leave it until July 2027 and the figure is 71%. Leave it until January 2028 and it is 98%, which is less a slowdown than a shutdown. By April 2028 this path has reached its date of infinity, and no cut comes in time.</p>
+    <p>There are two reasons. First, the force to be overcome keeps growing. Shrinking the inputs is a steady drag, while the push from the loop is in proportion to how fast AI is already improving. On this path that is about 47 points a year in January 2027, 77 by July and more than 200 by January 2028. A drag that would have been enough in January is too weak by July. Second, there is less road left. This path reaches 300 in January 2028, so a freeze that starts in January 2027 has about a year to work with, and delays 300 by seven months. From July 2027 it buys under two months, and from October 2027 about two weeks.</p>
+  </div>
+
+  <figure class="figure later" id="fig-later" aria-labelledby="later-title">
+    <figcaption class="figure-head">
+      <h3 class="figure-title" id="later-title">The later the brake, the harder it has to be</h3>
+      <p class="figure-sub">Your scenario from the playground. Along the bottom is the date pacing starts, from today to January 2029. Drag the dial, or click either chart, to move it.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main">
+        <p class="scenario-chip" data-chip></p>
+        <p class="readout-line later-say" data-say aria-live="polite"></p>
+        <div data-stop-panel>
+          <h4 class="subplot-title">To stop the explosion: the yearly shrink in compute and staff, after halving both</h4>
+          <div data-plot class="ph-s"></div>
+        </div>
+        <p class="later-none" data-none hidden>There is no explosion to stop on this path: growth settles by itself. A later brake still buys less time, as the chart below shows.</p>
+        <div data-delay-panel>
+          <h4 class="subplot-title">To delay it: months added before the AECI reaches 300</h4>
+          <div data-legend></div>
+          <div data-plot2 class="ph-s"></div>
+        </div>
+        <div data-table></div>
+      </div>
+    </div>
+    <div class="later-t" data-grid></div>
+    <p class="figure-note">The paper tests pacing from 1 January 2027 only. Every other date here is our own run of its model. The shrink is the yearly fall in compute and staff after both are first cut in half, as in the paper’s Figure 14; “more than 99%” means no realistic cut is enough. In the table, the grey numbers are the paper’s Table 1, a case is past its date of infinity if pacing starts on or after that date, and the median covers the explosive cases that are not. <span class="notprob">The percentages reflect the paper’s grid of parameter values. They are not probabilities.</span></p>
+  </figure>
+
+  <div class="prose">
+    <p>Waiting holds up better, and it is only fair to say why. The authors point out that a fixed wait “tightens automatically”: the faster progress runs, the further behind the frontier a three-month-old model falls. So a late wait still bites where a late freeze barely does. But it buys less too. In the worked example a three-month wait delays 300 by 11 months if it starts in January 2027, by 8 from July 2027, by under 6 from October 2027 and by 1 from January 2028.</p>
+    <p>The 216 cases tell the same story. With a freeze and a three-month wait from January 2027, 20% of them still reach 300 by the end of 2028. Start the same policy in July 2027 and it is 35%. Start it in January 2028 and it is 49%. Of the 121 cases that explode, 10 are already past their date of infinity by July 2027, and 36 by January 2028. These are shares of the grid, not probabilities.</p>
     <p>This is not hypothetical. Anthropic has said it delayed the pretraining of its next frontier model by at least six weeks and will experiment with a 14-day waiting period before using new frontier models for capabilities research. The paper’s baseline results are best read as what happens without pacing of this kind.</p>
   </div>
 
@@ -499,6 +535,7 @@
     <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = ( <var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(17)</span></div>
     <p>The sign of the bracket is unchanged, so a freeze postpones an explosion without preventing it. Halving both inputs cuts the AECI’s slope by a factor of 2<sup><var>λ</var></sup>; shrinking them at rate <var>δ</var> afterwards adds a drag:</p>
     <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = −<var>λ</var><var>δ</var> + ( <var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(18)</span></div>
+    <p>This is why a later start needs a harder brake. The drag −<var>λ</var><var>δ</var> is the same whenever the cut is made. The feedback term ( <var>λ</var><var>s</var><sub><var>K</var><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub> is not: it scales with the pace <var>g</var><sub><var>Q</var></sub>, which rises until pacing starts, and with a rising share so does <var>s</var><sub><var>K</var><var>t</var></sub>. At a constant share the explosion stops if the drag outweighs the feedback just after the cut, <var>δ</var> &gt; ( <var>s</var><sub><var>K</var></sub> − <var>β</var>/<var>λ</var> ) <var>g</var><sub><var>Q</var></sub>, so the smallest <var>δ</var> that works grows in step with <var>g</var><sub><var>Q</var></sub>. With a rising share the drag also has to outlast the further rise in <var>s</var><sub><var>K</var><var>t</var></sub>, which takes more. A yearly shrink of <var>x</var>% is <var>δ</var> = −ln(1 − <var>x</var>/100), so 46%, 71% and 98% are <var>δ</var> = 0.62, 1.25 and 4.0.</p>
     <p>A waiting period <var>τ</var> means the research is done by the older model <var>Q</var><sub><var>t</var>−<var>τ</var></sub>, while difficulty depends on the frontier:</p>
     <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = <var>λ</var> <var>g</var><sub><var>κ</var></sub> + <span class="brace"><span><var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> <var>g</var><sub><var>Q</var>, <var>t</var>−<var>τ</var></sub></span><small>better AI, with a lag</small></span> − <span class="brace"><span><var>β</var> <var>g</var><sub><var>Q</var><var>t</var></sub></span><small>harder ideas</small></span></div><span class="eq-n">(20)</span></div>
     <p>As long as <var>β</var> &gt; 0, any wait removes the finite-time singularity: progress over each waiting period is done by models that already exist, so it is finite (footnote 13). In explosive cases growth still accelerates, with each period’s pace approaching the feedback ratio times the pace one period earlier.</p>
@@ -542,27 +579,32 @@
 <section class="sec" id="verdict" aria-labelledby="verdict-h">
   <div class="prose">
     <h2 id="verdict-h">So, are we at the singularity?</h2>
-    <p class="lead">Not literally. But the paper makes a serious case that we may be in the foothills of a very fast climb, unless progress is deliberately paced.</p>
+    <p class="lead">The paper stops short of saying so. Our reading of its numbers: not at the end point, but very probably on the way in.</p>
   </div>
 
   <div class="verdict" aria-labelledby="verdict-ours">
     <p class="tag" id="verdict-ours">Our reading, not the paper’s</p>
-    <p class="verdict-line">No one is at a singularity, and the paper does not say we are. It says the slope is steepening, and that on most of the assumptions it tries, the climb gets very steep, very soon.</p>
+    <p class="verdict-line">On the paper’s own numbers, we are most likely already on the path into a singularity. Nothing has to change for the climb to steepen. Something has to change to stop it, and the later that comes, the bigger it must be.</p>
+    <p class="verdict-facts">When we re-run the paper’s 216 cases, the feedback loop already beats the brake today in 96 of them, and every one of those explodes. In another 25 it tips over later, as AI takes on more of the research; where that share keeps rising, 82% of cases explode. Delay has a price too. In the worked example, the yearly cut in compute and staff needed to stop the explosion rises from 46% if pacing starts in January 2027 to 71% by July 2027 and 98% by January 2028.</p>
     <div class="verdict-cols">
       <div>
         <h3>Why take it seriously</h3>
         <ul>
           <li>The speed-up is measured, not assumed: the AECI’s slope more than doubled in October 2025 and other measures point the same way.</li>
+          <li>The loop may already be winning. In 96 of the 216 cases the feedback ratio is above 1 today, and every one of those goes on to explode.</li>
           <li>The conclusion does not hang on an explosion. Leaving weak links aside, even the paths that settle pass 300 by early 2030.</li>
           <li>If AI keeps taking over research tasks, 94% of the cases tried reach 300 by the end of 2028.</li>
+          <li>Waiting has a cost. Each month that pacing is put off raises the cut needed to stop an explosion and shortens the delay any brake can buy.</li>
         </ul>
       </div>
       <div>
         <h3>Why hold it loosely</h3>
         <ul>
-          <li>The “singularity” is where the model’s maths breaks down. The authors call it “a mathematical feature of the model, not a literal prediction”.</li>
-          <li>The key dials, λ and θ, have not been measured. With stubborn weak links, 300 slips into the 2030s.</li>
-          <li>The 69% moves between 39% and 96% within the measurement error of the index alone, and pacing policies change it again.</li>
+          <li>The “singularity” is where the model’s maths breaks down. The authors call it “a mathematical feature of the model, not a literal prediction”, and read it as “a world in which AIs are vastly more capable than even genius-level humans”. That is the end point, and no one is there.</li>
+          <li>The key dials, λ and θ, have not been measured. With stubborn weak links, 300 slips into the 2030s, and a loop that is winning today can still lose later. Our count of 96 assumes there are none.</li>
+          <li>The 69% moves between 39% and 96% within the measurement error of the index alone, and pacing policies change it again. Our counts rest on the same 18 data points and would move with it.</li>
+          <li>A count of cases is not a chance. The grid spreads its assumptions evenly, with nothing to say which are likelier, so “most likely” is our judgement, not a calculation.</li>
+          <li>The later start dates are our extension. The paper tests pacing from January 2027 only; the 71% and 98% come from running its model with other dates.</li>
         </ul>
       </div>
     </div>
@@ -593,11 +635,12 @@
 
   <div class="prose">
     <h3>What to watch</h3>
-    <p>Three kinds of evidence would tell us which of these worlds we are in.</p>
+    <p>Four things would tell us which of these worlds we are in.</p>
     <ol class="watch">
       <li><strong>The slope of the index.</strong> If the frontier keeps to about 32 points a year, October 2025 was a one-off step and 300 is a 2030 story. If the slope keeps growing by around 60% a year, the model’s steeper paths are in play. Each new frontier model is a data point.</li>
       <li><strong>Evidence on λ and θ.</strong> Does doubling a lab’s compute and staff come close to doubling its progress? Is AI improving at research judgement as fast as at coding? Is the share of research spending that goes on compute rising? These decide between the panels above.</li>
       <li><strong>Pacing in practice.</strong> Waiting periods like the 14-day experiment, delays to training runs, and above all whether any of it holds across labs rather than within one.</li>
+      <li><strong>Whether pacing starts soon.</strong> In the model the same brake does less with every month it is put off, and the cut needed to stop an explosion keeps climbing. A waiting period agreed in 2027 is worth far more than the same one agreed in 2028.</li>
     </ol>
   </div>
 </section>

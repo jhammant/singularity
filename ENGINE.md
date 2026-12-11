@@ -6,8 +6,8 @@
 the paper's 216 cases into `public/grid.json`. `npm test` checks both against the paper.
 
 ```bash
-npm test        # 81 tests, about 2 seconds
-npm run grid    # rebuilds public/grid.json and prints its summary
+npm test        # 93 tests, about 10 seconds
+npm run grid    # rebuilds public/grid.json and prints its summary (about 8 seconds)
 ```
 
 ## One equation
@@ -77,6 +77,21 @@ by inverting the cubic Hermite interpolant on the step that crosses it.
 The wait makes this a delay equation: the run keeps its own history and interpolates it, and the
 policy date and the date the first wait ends are step boundaries.
 
+**Other start dates** (our extension; the paper only tests 1 January 2027). Every policy takes
+`start`, a decimal year, and so do `stopDecline()` and `stopThreshold()`. Three additions at the end
+of `model.js` serve the page's "the later the brake, the harder it has to be":
+
+| Export | What it is |
+| --- | --- |
+| `T_NOW` | 11 December 2026 (2026.9425), the page's "today" and the earliest start it offers |
+| `feedbackAt(params, t = T_NOW)` | `{ sK, beta, ratio }`: the feedback ratio of eq. 1 (θ = 1) on date `t` of the no-policy path. With a rising elasticity `sK` is read off the path, `logit(sK) = logit(sK0) + rho (lnQ + lnK - lnL)`. Null once the path is past its date of infinity |
+| `stopAt(params, { start, uneven })` | `stopThreshold()` with the cases a bare percentage hides: `{ status: 'none' }` (nothing explodes), `{ status: 'late', pct: 100 }` (`start` is on or after the date of infinity) or `{ status: 'stops', pct }`. Memoised |
+
+Why later is harder, from eq. 18: the drag `-lambda delta` does not depend on the date, while the
+feedback `(lambda sK - beta) gQ` scales with the pace `gQ`, which rises until the policy starts (and
+`sK` rises with it). So the smallest `delta` that stops the explosion rises with `start`, and it has
+no finite value from the date of infinity on.
+
 ## Where the paper leaves a choice
 
 1. **Data.** The 18 points were digitised from Figure 1 (about ±0.1 point and ±1 day), not taken from
@@ -115,7 +130,20 @@ policy date and the date the first wait ends are step boundaries.
     `sigma` within 0.001 of one to 1.001. The fitted curve is drawn back to 2024.0 unless it dives
     there (pace above 300 or AECI below 60 before the first data point), in which case it starts
     later. The run looks at most 150 years ahead.
-15. **Not reproduced:** Section 7 (resampled AECI scores, which are not public) and Figures 10, 12
+15. **Later start dates.** A start "month" is a twelfth of a year (2027.5 is July 2027), as in the
+    charts. A policy that starts on or after the date of infinity never switches on: the run is the
+    no-policy run, except that with a wait the engine reports `tInfinity: null` (footnote 13 is
+    applied before the run), so callers check `start >= tInfinity` first, as `stopAt()` does.
+    `stopThreshold()` returns null when a halving and a freeze already hold the explosion off for
+    the 150 years the engine looks ahead (two cases of the 216, both λ near 0.9 at c = 8);
+    `stopAt()` and `summary.byStart` count that as 0 percent. A threshold above 99 percent means no
+    realistic decline is enough, without the path being past infinity yet: that is 12, 36 and 35
+    of the explosive cases for starts of January 2027, July 2027 and January 2028.
+16. **"Today" for the feedback ratio** is 11 December 2026, a month after the newest AECI point, on
+    the fitted path (AECI 189, not the newest point's 186). One rising case (λ = 0.4375, sK0 = 0.75,
+    c = 8) has a ratio of 0.9994 that day and passes one about two days later, so the count of cases
+    above one is 96 on the 11th and 97 from the 13th.
+17. **Not reproduced:** Section 7 (resampled AECI scores, which are not public) and Figures 10, 12
     and 13 as charts. Their published numbers are in `PAPER`.
 
 ## Paper against engine
@@ -237,6 +265,36 @@ The largest remaining gap is the baseline share: 147 cases against the paper's 1
 216). The next three cases cross 300 on 1, 7 and 12 January 2029, so the difference is days on the
 crossing date, the size of the digitising error.
 
+### Pacing from a later start (no paper numbers: these are ours)
+
+Only the January 2027 column has anything in the paper to check against (Figure 14's 46 percent,
+Figure 15's +5 and +11 months, Table 1's 42, 39 and 20 percent). The rest is the same engine with
+`start` moved, pinned by `test/start.test.mjs` and `test/grid.test.mjs`.
+
+Worked example (rising, λ = 0.5, sK0 = 0.75, c = 6, σ = 1.1; 300 in January 2028, ∞ in April 2028):
+
+| Pacing starts | AECI then | Pace then (points a year) | Decline that stops the explosion | Freeze delays 300 by | 1-month wait | 3-month wait |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11 Dec 2026 | 189 | 45 | 44.0% | 8.1 months | 4.8 | 11.0 |
+| Jan 2027 (the paper) | 192 | 47 | 46.3% (paper: 46) | 7.2 | 4.7 (paper: 5) | 10.8 (paper: 11) |
+| Apr 2027 | 205 | 59 | 57.6% | 4.0 | 4.3 | 9.7 |
+| Jul 2027 | 222 | 77 | 71.4% | 1.8 | 3.6 | 8.2 |
+| Oct 2027 | 245 | 112 | 86.6% | 0.5 | 2.6 | 5.7 |
+| Jan 2028 | 282 | 203 | 98.2% | 0.0 | 0.7 | 1.0 |
+
+The 216 cases (`summary.byStart`), cases at 300 by the end of 2028 out of 216 (147 with no pacing):
+
+| Pacing starts | Freeze | Wait 3 months | Freeze and wait 3 months | Explosive cases past infinity | Median decline that stops the rest |
+| --- | --- | --- | --- | --- | --- |
+| Jan 2027 (the paper: 42, 39, 20%) | 90 (41.7%) | 85 (39.4%) | 43 (19.9%) | 0 of 121 | 68% |
+| Jul 2027 | 112 (51.9%) | 97 (44.9%) | 76 (35.2%) | 10 of 121 | 90% |
+| Jan 2028 | 131 (60.6%) | 114 (52.8%) | 105 (48.6%) | 36 of 121 | 95% |
+
+Today (`summary.now`): 121 of 216 cases explode (32 constant, 89 rising; the paper gives 82 percent of
+the rising cases). The feedback ratio is already above one in 96 (32 constant, 64 rising), and all 96
+explode. At a constant elasticity "above one" and "explodes" are the same statement; with a rising
+one the other 25 tip over later, as `sK` rises.
+
 ### Equivalences
 
 | Check | Result |
@@ -250,7 +308,8 @@ crossing date, the size of the digitising error.
 ### Speed
 
 On an M-series Mac under Node 22: `fit()` takes about 0.8 ms cold (worst 3.4 ms; budget 60 ms),
-`simulate()` 0.5 to 1.1 ms (worst 3.6 ms; budget 20 ms), and the whole grid builds in about a second.
+`simulate()` 0.5 to 1.1 ms (worst 3.6 ms; budget 20 ms). The grid builds in about eight seconds,
+most of it the 317 stop thresholds of `summary.byStart` (about twenty runs each).
 
 ## `grid.json`
 
@@ -260,10 +319,21 @@ On an M-series Mac under Node 22: `fit()` takes about 0.8 ms cold (worst 3.4 ms;
             aeci: [one per month, null once above 400],
             policies: { wait1, wait2, wait3, freeze, freezeWait3 } }],     // date of 300 under each
   summary: { constant | rising | all: { cases, share2028, median300, shareExplosive },
-             policies: { wait1 ...: { share2028, medianDelayAll, medianDelayExplosive, medianDelayTransition } } },
+             policies: { wait1 ...: { share2028, medianDelayAll, medianDelayExplosive, medianDelayTransition } },
+             byStart: [{ start,                                             // 2027, 2027.5, 2028
+                         share2028: { freeze, wait3, freezeWait3 },         // of all 216 cases
+                         stop: { explosive, pastInfinity, medianPct, medianPctAll } }],
+             now: { date, explosive: { constant, rising, all }, ratioAbove1: { constant, rising, all },
+                    ratioAbove1Explosive } },
   bands: { constant | rising: { min, q25, median, q75, max } },            // Figure 2's bands, one value per month
   betaTable: { "<sK0>|<c>": [[lambda, beta], ...] } }                      // rising fits, lambda 0.05 to 1
 ```
+
+In `byStart`, `stop` covers the cases that explode without pacing: `pastInfinity` of them have a
+date of infinity on or before `start`, `medianPct` is the median yearly decline (percent, after the
+50 percent cut) that stops the others, and `medianPctAll` is the median over all of them with a case
+past infinity counted as 100. The first entry (2027) repeats `summary.policies`; the later ones are
+our calculation, not the paper's. `now` is 11 December 2026.
 
 `generated` is a fixed description, not a timestamp, so two builds give the same bytes; a test fails
 if the file on disk is not what the builder produces.
