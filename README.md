@@ -56,7 +56,12 @@ npm run grid
 
 ## How it is put together
 
-Plain HTML, CSS and ES modules. No framework, no CDN, no trackers.
+Plain HTML, CSS and ES modules. No framework, no CDN and no trackers in this code. The live
+site's host adds a cookieless page-view counter when it deploys; a copy you serve yourself has none.
+
+The engine's equations, how they map to the paper's, and a full paper-against-engine comparison
+are in [`ENGINE.md`](ENGINE.md). The tests in `test/` check the engine against the paper's
+published tables and figures.
 
 | Path | What it holds |
 | --- | --- |
