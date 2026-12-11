@@ -1,6 +1,7 @@
 // "The engine": the loop diagram, four faders and the feedback-ratio gauge.
 import { h, s, clamp } from '../lib/chart.js';
 import { dial, fmt, frame, ratioOf, reducedMotion } from '../lib/ui.js';
+import { PINS, describeDial } from '../lib/explain.js';
 
 export function init(section) {
   const host = section.querySelector('[data-loop]');
@@ -9,10 +10,10 @@ export function init(section) {
   const two = (x) => x.toFixed(2);
 
   const controls = h('div', { class: 'controls' },
-    dial({ id: 'loop-lambda', sym: 'λ', label: 'Returns to research', min: 0.05, max: 1, step: 0.01, value: v.lambda, format: two, lo: 'crowded', hi: 'every extra hand counts' }, (x) => { v.lambda = x; paint(); }).el,
-    dial({ id: 'loop-sk', sym: 'sK', label: 'Share of research run on compute', min: 0.3, max: 1, step: 0.01, value: v.sK, format: two, lo: 'mostly people', hi: 'all machines' }, (x) => { v.sK = x; paint(); }).el,
-    dial({ id: 'loop-theta', sym: 'θ', label: 'Progress on the hardest tasks', min: 0.05, max: 1, step: 0.01, value: v.theta, format: two, lo: 'weak links lag', hi: 'even progress' }, (x) => { v.theta = x; paint(); }).el,
-    dial({ id: 'loop-beta', sym: 'β', label: 'Ideas get harder to find', min: 0.05, max: 1.5, step: 0.01, value: v.beta, format: two, lo: 'gentle brake', hi: 'hard brake' }, (x) => { v.beta = x; paint(); }).el,
+    dial({ id: 'loop-lambda', sym: 'λ', label: 'Returns to research', min: 0.05, max: 1, step: 0.01, value: v.lambda, format: two, lo: 'crowded', hi: 'every extra hand counts', paper: PINS.lambda, explain: (x) => describeDial('lambda', x) }, (x) => { v.lambda = x; paint(); }).el,
+    dial({ id: 'loop-sk', sym: 'sK', label: 'Share of research run on compute', min: 0.3, max: 1, step: 0.01, value: v.sK, format: two, lo: 'mostly people', hi: 'all machines', paper: PINS.sK, explain: (x) => describeDial('sK', x) }, (x) => { v.sK = x; paint(); }).el,
+    dial({ id: 'loop-theta', sym: 'θ', label: 'Progress on the hardest tasks', min: 0.05, max: 1, step: 0.01, value: v.theta, format: two, lo: 'weak links lag', hi: 'even progress', paper: PINS.theta, explain: (x) => describeDial('theta', x) }, (x) => { v.theta = x; paint(); }).el,
+    dial({ id: 'loop-beta', sym: 'β', label: 'Ideas get harder to find', min: 0.05, max: 1.5, step: 0.01, value: v.beta, format: two, lo: 'gentle brake', hi: 'hard brake', explain: (x) => describeDial('beta', x) }, (x) => { v.beta = x; paint(); }).el,
   );
 
   /* ---- the loop and the gauge, drawn at the real pixel width so the text never scales ---- */

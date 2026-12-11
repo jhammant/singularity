@@ -383,25 +383,41 @@
   <div class="prose">
     <h2 id="play-h">The playground: set every dial yourself</h2>
     <p class="lead">Choose your own assumptions and see where the model takes the AECI.</p>
-    <p>Everything from the sections above is here in one place. Start from a preset or move the faders. The address bar updates as you go, so you can share the exact scenario you built.</p>
+    <p>Everything from the sections above is here in one place. Start from one of the paper’s own examples or move the faders. Under each fader a line says what its value means, and a panel by the chart says what your last change did and why. The address bar updates as you go, so you can share the exact scenario you built.</p>
   </div>
 
   <div class="figure play" id="fig-play">
-    <div class="play-presets" data-presets></div>
+    <div class="gallery">
+      <h3 class="gallery-title" id="ex-h">Examples from the paper</h3>
+      <p class="gallery-sub">Cases the authors work through. Each card gives the published result and what our engine gets for the same settings.</p>
+      <div class="ex-grid" data-examples role="list" aria-labelledby="ex-h"></div>
+      <h3 class="gallery-title" id="own-h">Other starting points (ours)</h3>
+      <p class="gallery-sub">Our own settings, to show the range. They are not taken from the paper.</p>
+      <div class="play-presets" data-presets role="group" aria-labelledby="own-h"></div>
+    </div>
     <div class="figure-body has-controls">
       <div class="controls play-controls" data-controls></div>
       <div class="figure-main">
         <div class="readouts readouts-big" data-readouts aria-live="polite"></div>
+        <p class="play-paced" data-paced hidden></p>
         <div data-legend></div>
         <div class="play-stage">
           <p class="play-now" data-now aria-hidden="true"></p>
           <div data-plot class="ph-l"></div>
+          <section class="narrator" data-narrator aria-labelledby="narr-h">
+            <div class="narr-head">
+              <h4 id="narr-h">What just changed</h4>
+              <button type="button" class="narr-btn narr-more" data-more aria-expanded="false" aria-controls="narr-body">More</button>
+              <button type="button" class="narr-btn" data-undo disabled>Undo</button>
+            </div>
+            <div class="narr-body" id="narr-body" data-narr aria-live="polite"></div>
+          </section>
         </div>
         <div data-table></div>
         <p class="play-share"><button type="button" class="btn" data-copy>Copy a link to this scenario</button> <span data-copied role="status"></span></p>
       </div>
     </div>
-    <p class="figure-note">This is our own re-implementation of the paper’s model, fitted to the 18 frontier points. Numbers can differ slightly from the published ones. A date of infinity is where the maths runs away, not a literal forecast.</p>
+    <p class="figure-note">This is our own re-implementation of the paper’s model, fitted to the 18 frontier points. Numbers can differ slightly from the published ones. Each time λ, the compute share, <em>c</em>, σ or a growth rate changes, the model is fitted to those points again. A date of infinity is where the maths runs away, not a literal forecast.</p>
   </div>
 </section>
 

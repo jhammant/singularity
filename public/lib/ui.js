@@ -66,18 +66,90 @@ export const fmt = {
 /* ---------- controls ---------- */
 
 /**
- * A labelled slider ("fader"). cfg: {id, label, sym, min, max, step, value, format(v), say(v), lo, hi, marks: [values]}
+ * The pins under a dial's track: one real button for each value the paper uses. A click sets the
+ * slider and fires its input event, so everything downstream behaves as if the reader had dragged it.
+ * One tab stop for the row; the arrow keys move between pins.
+ */
+function paperPins(cfg, input) {
+  const list = cfg.paper.filter((p) => p.value >= cfg.min && p.value <= cfg.max).sort((a, b) => a.value - b.value);
+  const format = cfg.format || ((v) => String(v));
+  const name = cfg.sym && cfg.sym !== 'sK' ? cfg.sym : null;
+  const TRACK = 250; // a narrow track, in px: used only to decide which value labels would collide
+  const xs = list.map((p) => 8 + (TRACK - 16) * ((p.value - cfg.min) / (cfg.max - cfg.min)));
+  const rowEnd = [-Infinity, -Infinity];
+  let rows = 1;
+  const buttons = list.map((pin, i) => {
+    const text = pin.short ?? String(pin.value);
+    const half = (text.length * 6.2 + 6) / 2;
+    const row = rowEnd[0] <= xs[i] - half ? 0 : rowEnd[1] <= xs[i] - half ? 1 : -1;
+    if (row >= 0) rowEnd[row] = xs[i] + half;
+    if (row === 1) rows = 2;
+    const gap = Math.min(i ? xs[i] - xs[i - 1] : Infinity, i < list.length - 1 ? xs[i + 1] - xs[i] : Infinity);
+    const said = name ? `Set ${name} to ${format(pin.value)}, ${pin.label}` : `${cfg.label}: set to ${format(pin.value)}, ${pin.label}`;
+    const b = h('button', { type: 'button', class: 'dial-pin', 'aria-pressed': 'false', 'aria-label': said, title: `${format(pin.value)}: ${pin.label}`, tabindex: i ? -1 : 0, 'data-value': pin.value },
+      h('span', { class: 'dial-pin-mark', 'aria-hidden': 'true' }),
+      row >= 0 ? h('span', { class: `dial-pin-val${row ? ' is-low' : ''}`, 'aria-hidden': 'true', text }) : null);
+    b.style.setProperty('--at', ((pin.value - cfg.min) / (cfg.max - cfg.min)).toFixed(4));
+    b.style.setProperty('--w', `${Math.max(12, Math.min(24, Math.floor(gap) - 1))}px`);
+    b.addEventListener('click', () => {
+      if (input.disabled) return;
+      input.value = pin.value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    return b;
+  });
+  const el = h('div', { class: `dial-pins${rows === 2 ? ' has-two' : ''}`, role: 'toolbar', 'aria-label': `Values the paper uses${name ? ` for ${name}` : ''}` }, buttons);
+  el.addEventListener('keydown', (ev) => {
+    const at = buttons.indexOf(document.activeElement);
+    const to = { ArrowRight: at + 1, ArrowUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, Home: 0, End: buttons.length - 1 }[ev.key];
+    if (at < 0 || to == null || !buttons[to]) return;
+    ev.preventDefault();
+    buttons.forEach((b, i) => { b.tabIndex = i === to ? 0 : -1; });
+    buttons[to].focus();
+  });
+  const tol = Math.max(1e-9, (+cfg.step || 0) / 2 - 1e-9);
+  return {
+    el,
+    /** Marks the pin the value sits on, if any, and returns it. */
+    mark(v) {
+      const on = list.findIndex((p) => Math.abs(p.value - v) < tol);
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === on)));
+      if (on >= 0 && !el.contains(document.activeElement)) buttons.forEach((b, i) => { b.tabIndex = i === on ? 0 : -1; });
+      return on >= 0 ? list[on] : null;
+    },
+    disable(flag) { for (const b of buttons) b.disabled = flag; },
+  };
+}
+
+/**
+ * A labelled slider ("fader"). cfg: {id, label, sym, min, max, step, value, format(v), say(v), lo, hi, marks: [values],
+ *   paper: [{value, label, short}], explain(v)}
+ * `paper` puts a pin under the track at each value the paper uses (see paperPins); `label` finishes the
+ * sentence "Set λ to 0.5, …" and is shown under the dial while the value sits on that pin, and `short`
+ * is the text under the pin (the value itself if left out). `explain` returns a line of plain English
+ * for the current value, shown under the dial (class dial-explain) and repainted with the value.
  * Returns {el, input, get(), set(v)}; calls onInput(value) on change.
  */
 export function dial(cfg, onInput) {
   const input = h('input', { type: 'range', id: cfg.id, min: cfg.min, max: cfg.max, step: cfg.step, value: cfg.value });
   const out = h('output', { for: cfg.id, class: 'dial-val' });
   const format = cfg.format || ((v) => String(v));
+  const pins = cfg.paper?.length ? paperPins(cfg, input) : null;
+  const pinNote = pins ? h('p', { class: 'dial-pin-note', id: `${cfg.id}-paper`, hidden: true }) : null;
+  const explain = cfg.explain ? h('p', { class: 'dial-explain', id: `${cfg.id}-explain` }) : null;
+  const described = [pinNote, explain].filter(Boolean).map((el) => el.id).join(' ');
+  if (described) input.setAttribute('aria-describedby', described);
   const paint = () => {
     const v = +input.value;
     out.textContent = format(v);
     input.setAttribute('aria-valuetext', (cfg.say || format)(v));
     input.style.setProperty('--fill', `${((v - cfg.min) / (cfg.max - cfg.min)) * 100}%`);
+    if (pins) {
+      const on = pins.mark(v);
+      pinNote.hidden = !on;
+      pinNote.textContent = on ? `${on.label.charAt(0).toUpperCase()}${on.label.slice(1)}.` : '';
+    }
+    if (explain) explain.textContent = cfg.explain(v) || '';
   };
   input.addEventListener('input', () => { paint(); onInput?.(+input.value); });
   const label = h('label', { for: cfg.id },
@@ -86,14 +158,17 @@ export function dial(cfg, onInput) {
   const el = h('div', { class: 'dial' },
     h('div', { class: 'dial-head' }, label, out),
     input,
+    pins?.el,
     cfg.lo || cfg.hi ? h('div', { class: 'dial-ends', 'aria-hidden': 'true' }, h('span', { text: cfg.lo || '' }), h('span', { text: cfg.hi || '' })) : null,
+    pinNote,
+    explain,
   );
   paint();
   return {
     el, input,
     get: () => +input.value,
     set: (v) => { input.value = v; paint(); },
-    disable: (flag, why) => { input.disabled = flag; el.classList.toggle('is-off', flag); if (why) el.title = flag ? why : ''; },
+    disable: (flag, why) => { input.disabled = flag; pins?.disable(flag); el.classList.toggle('is-off', flag); if (why) el.title = flag ? why : ''; },
   };
 }
 

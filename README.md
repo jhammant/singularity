@@ -24,7 +24,8 @@ re-implementing their work are ours.
 5. What the data can and cannot tell us: the acceleration budget and constant-share projections
 6. When AI does more of the research: rising compute share
 7. Weak links: the slowest tasks set the pace
-8. The playground: every dial in one place, with shareable links
+8. The playground: every dial in one place, the paper's own examples to load, a panel that says
+   what each change did and why, and shareable links
 9. The 216 futures: the paper's grid of cases, and how the headline share moves with measurement error
 10. Pacing the frontier: freezing inputs versus waiting before using new models
 11. How could this be wrong: the authors' four caveats, plus two of ours
@@ -71,7 +72,8 @@ published tables and figures.
 | `public/sections/*.js` | One module per section, loaded when it scrolls into view |
 | `public/lib/chart.js` | A small hand-written SVG chart kit (axes, lines, bands, tooltips, keyboard support) |
 | `public/lib/aeciplot.js` | The standard "AECI over time" chart used across sections |
-| `public/lib/ui.js` | Sliders, choices, formatting, and the scenario state kept in the URL |
+| `public/lib/ui.js` | Sliders (with pins at the values the paper uses), choices, formatting, and the scenario state kept in the URL |
+| `public/lib/explain.js` | The plain-English lines under each dial, the "what just changed" text, and the examples from the paper |
 | `public/lib/glossary.js` | Glossary entries |
 | `public/model.js` | The engine: a JavaScript re-implementation of the paper's model |
 | `public/data.js`, `public/aeci-data.json` | The frontier data points, digitised from the paper's Figure 1 |
