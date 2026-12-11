@@ -1,0 +1,246 @@
+// Shared controls, formatting, the reader's scenario state, and numbers quoted from the paper.
+import { h } from './chart.js';
+import * as M from '../model.js';
+
+export const COL = {
+  constant: 'var(--c-constant)',
+  rising: 'var(--c-rising)',
+  uneven: 'var(--c-uneven)',
+  you: 'var(--you)',
+  ref: 'var(--ref)',
+  dot: 'var(--dot)',
+  // ordered light to dark, for lambda = 0.1, 0.25, 0.5, 1
+  constantRamp: ['#fbd3ba', '#f5a172', '#e76624', '#ad4a14'],
+  risingRamp: ['#b6d5f8', '#6aabf1', '#338ced', '#1b64be'],
+  unevenRamp: ['#0b6f5c', '#00a888', '#5fd3bb', '#b5efe2'],
+};
+
+/** Numbers as published in the paper (not recomputed here). */
+export const PAPER = {
+  share2028: { all: 69, constant: 44, rising: 94 },
+  median300: { all: 'Jun 2028', constant: 'Feb 2029', rising: 'Jan 2028' },
+  risingExplosive: 82,
+  measurement: {
+    factor: 2.1, ci: [1.7, 2.6],
+    all: { low: 39, base: 69, high: 96 },
+    constant: { low: 6, base: 44, high: 92 },
+    rising: { low: 71, base: 94, high: 100 },
+  },
+  table1: [
+    { key: 'baseline', label: 'No pacing', share: 69, all: null, explosive: null, transition: null },
+    { key: 'wait1', label: 'Wait 1 month', share: 57, all: 3.5, explosive: 3.4, transition: 3.5 },
+    { key: 'wait2', label: 'Wait 2 months', share: 47, all: 6.4, explosive: 5.9, transition: 6.5 },
+    { key: 'wait3', label: 'Wait 3 months', share: 39, all: 9.0, explosive: 7.9, transition: 9.1 },
+    { key: 'freeze', label: 'Freeze inputs', share: 42, all: 12.6, explosive: 3.4, transition: 67.4 },
+    { key: 'freezeWait3', label: 'Freeze and wait 3 months', share: 20, all: 30.7, explosive: 15.7, transition: 95.9 },
+  ],
+};
+
+export const NOT_PROB = 'These shares reflect the paper’s grid of parameter values. They are not probabilities.';
+
+/* ---------- formatting ---------- */
+
+export const fmt = {
+  n: (v, d = 0) => (v == null || !Number.isFinite(v) ? '–' : v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d })),
+  pct: (v) => `${Math.round(v * 100)}%`,
+  month: (t) => (t == null || !Number.isFinite(t) ? '' : M.formatMonth(t)),
+  years2025: (pts) => (pts / M.C.PACE_2025),
+  /** "about 3 weeks" without a doubled "about". */
+  horizon: (aeci) => String(M.formatHorizon(M.horizonHours(aeci))).replace(/^about\s+/i, ''),
+  months: (m) => {
+    if (m == null || Number.isNaN(m)) return '–';
+    if (!Number.isFinite(m)) return 'never reaches 300';
+    const a = Math.abs(m);
+    if (a < 0.05) return 'no change';
+    if (a < 24) return `${a < 10 ? fmt.n(a, 1) : fmt.n(a)} month${Math.abs(a - 1) < 0.05 ? '' : 's'}`;
+    return `${fmt.n(a / 12, 1)} years`;
+  },
+  pace: (pts) => {
+    if (pts == null) return '–';
+    if (!Number.isFinite(pts)) return '∞';
+    const y = pts / M.C.PACE_2025;
+    return y >= 100 ? fmt.n(y) : fmt.n(y, 1);
+  },
+};
+
+/* ---------- controls ---------- */
+
+/**
+ * A labelled slider ("fader"). cfg: {id, label, sym, min, max, step, value, format(v), say(v), lo, hi, marks: [values]}
+ * Returns {el, input, get(), set(v)}; calls onInput(value) on change.
+ */
+export function dial(cfg, onInput) {
+  const input = h('input', { type: 'range', id: cfg.id, min: cfg.min, max: cfg.max, step: cfg.step, value: cfg.value });
+  const out = h('output', { for: cfg.id, class: 'dial-val' });
+  const format = cfg.format || ((v) => String(v));
+  const paint = () => {
+    const v = +input.value;
+    out.textContent = format(v);
+    input.setAttribute('aria-valuetext', (cfg.say || format)(v));
+    input.style.setProperty('--fill', `${((v - cfg.min) / (cfg.max - cfg.min)) * 100}%`);
+  };
+  input.addEventListener('input', () => { paint(); onInput?.(+input.value); });
+  const label = h('label', { for: cfg.id },
+    cfg.sym ? h('span', { class: 'dial-sym', 'aria-hidden': 'true' }, cfg.sym === 'sK' ? [document.createTextNode('s'), h('sub', { text: 'K' })] : document.createTextNode(cfg.sym)) : null,
+    h('span', { text: cfg.label }));
+  const el = h('div', { class: 'dial' },
+    h('div', { class: 'dial-head' }, label, out),
+    input,
+    cfg.lo || cfg.hi ? h('div', { class: 'dial-ends', 'aria-hidden': 'true' }, h('span', { text: cfg.lo || '' }), h('span', { text: cfg.hi || '' })) : null,
+  );
+  paint();
+  return {
+    el, input,
+    get: () => +input.value,
+    set: (v) => { input.value = v; paint(); },
+    disable: (flag, why) => { input.disabled = flag; el.classList.toggle('is-off', flag); if (why) el.title = flag ? why : ''; },
+  };
+}
+
+/** A segmented choice (radio group). options: [{value, label}] */
+export function choice({ name, legend: lg, options, value }, onChange) {
+  const el = h('fieldset', { class: 'choice' }, h('legend', { text: lg }));
+  const row = h('div', { class: 'choice-row' });
+  el.append(row);
+  const inputs = options.map((opt) => {
+    const id = `${name}-${String(opt.value).replace(/[^a-z0-9]/gi, '')}`;
+    const input = h('input', { type: 'radio', name, id, value: opt.value });
+    input.checked = String(opt.value) === String(value);
+    input.addEventListener('change', () => { if (input.checked) onChange?.(opt.value); });
+    row.append(h('span', { class: 'choice-opt' }, input, h('label', { for: id, text: opt.label })));
+    return input;
+  });
+  return {
+    el,
+    get: () => options[inputs.findIndex((i) => i.checked)]?.value,
+    set: (v) => inputs.forEach((i, k) => { i.checked = String(options[k].value) === String(v); }),
+  };
+}
+
+/** Run fn at most once per animation frame. */
+export function frame(fn) {
+  let queued = false;
+  return () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; fn(); });
+  };
+}
+
+/** Run a list of small jobs one per frame, so sliders stay responsive. Returns a cancel function. */
+export function trickle(jobs, done) {
+  let live = true;
+  let i = 0;
+  const step = () => {
+    if (!live) return;
+    if (i >= jobs.length) { done?.(); return; }
+    jobs[i++]();
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+  return () => { live = false; };
+}
+
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- the reader's scenario (shared by the playground and the pacing lab) ---------- */
+
+export const DEFAULTS = { mode: 'rising', lambda: 0.5, sK: 0.75, c: 6, sigma: 1.1, theta: 1, slow: 2, gK: 5, gL: 2, policy: 'none', wait: 3, cut: 0 };
+const LIMITS = { lambda: [0.05, 1], sK: [0.3, 0.95], c: [3, 10], sigma: [1.01, 1.5], theta: [0, 1], slow: [1, 30], gK: [1.5, 10], gL: [1, 4], wait: [0.5, 12], cut: [0, 90] };
+const POLICIES = ['none', 'freeze', 'cut', 'wait', 'freezeWait'];
+
+const listeners = new Set();
+export const state = { ...DEFAULTS };
+
+export function setState(patch, { silent = false } = {}) {
+  Object.assign(state, patch);
+  if (!silent) for (const fn of listeners) fn(state);
+  writeHash();
+}
+export function onState(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+export function toParams(st = state) {
+  const p = { mode: st.mode, lambda: st.lambda, c: st.c, sigma: st.sigma, gK: Math.log(st.gK), gL: Math.log(st.gL) };
+  if (st.mode === 'constant') p.sK = st.sK; else p.sK0 = st.sK;
+  return p;
+}
+export function unevenOf(st = state) {
+  return st.mode === 'rising' && st.theta < 0.995 ? { slowShare: st.slow / 100, thetaSlow: st.theta, sigmaTau: 0.5 } : null;
+}
+export function policyOf(st = state) {
+  if (st.policy === 'freeze') return { type: 'freeze' };
+  if (st.policy === 'cut') return { type: 'cut', declinePct: st.cut };
+  if (st.policy === 'wait') return { type: 'wait', waitMonths: st.wait };
+  if (st.policy === 'freezeWait') return { type: 'freezeWait', waitMonths: st.wait };
+  return null;
+}
+
+export function encodeState(st = state) {
+  const q = new URLSearchParams();
+  for (const k of Object.keys(DEFAULTS)) if (st[k] !== DEFAULTS[k]) q.set(k, st[k]);
+  q.set('v', '1');
+  return q.toString();
+}
+export function decodeState(hash) {
+  const raw = hash.replace(/^#/, '');
+  if (!raw.includes('=')) return null;
+  const q = new URLSearchParams(raw);
+  const out = {};
+  for (const [k, v] of q) {
+    if (k === 'mode') { if (v === 'constant' || v === 'rising') out.mode = v; }
+    else if (k === 'policy') { if (POLICIES.includes(v)) out.policy = v; }
+    else if (LIMITS[k]) { const n = parseFloat(v); if (Number.isFinite(n)) out[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], n)); }
+  }
+  return out;
+}
+let hashTimer = 0;
+let hashLive = false;
+export function enableHash() { hashLive = true; }
+function writeHash() {
+  if (!hashLive) return;
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    const enc = encodeState();
+    history.replaceState(null, '', enc === 'v=1' ? location.pathname + location.search : `#${enc}`);
+  }, 250);
+}
+export function shareUrl() {
+  const enc = encodeState();
+  return `${location.origin}${location.pathname}${location.search}#${enc}`;
+}
+
+/* ---------- small helpers over the engine ---------- */
+
+/** Long-run pace in AECI points per year from the engine's longRun (tolerates a bare number). */
+export function longRunPace(args) {
+  const r = M.longRun(args);
+  if (r == null) return null;
+  if (typeof r === 'number') return r;
+  if (r.explosive) return Infinity;
+  return r.pace ?? r.points ?? r.pointsPerYear ?? null;
+}
+
+/** Feedback ratio, with beta <= 0 (ideas get easier to find) reading as unbounded. */
+export function ratioOf({ lambda, sK, theta = 1, beta }) {
+  if (!(beta > 0)) return Infinity;
+  const r = M.feedbackRatio({ lambda, sK, theta, beta });
+  return Number.isFinite(r) ? r : Infinity;
+}
+
+let gridPromise;
+export function loadGrid() {
+  gridPromise ??= fetch('./grid.json').then((r) => { if (!r.ok) throw new Error(`grid.json: ${r.status}`); return r.json(); });
+  return gridPromise;
+}
+
+/** Beta for a rising-elasticity fit, interpolated over lambda from the grid's table. */
+export function betaFromTable(grid, sK0, c, lambda) {
+  const key = Object.keys(grid.betaTable || {}).find((k) => { const [a, b] = k.split('|').map(Number); return Math.abs(a - sK0) < 1e-6 && Math.abs(b - c) < 1e-6; });
+  const rows = key && grid.betaTable[key];
+  if (!rows?.length) return null;
+  if (lambda <= rows[0][0]) return rows[0][1] * (lambda / rows[0][0]);
+  for (let i = 1; i < rows.length; i++) {
+    if (lambda <= rows[i][0]) { const [l0, b0] = rows[i - 1]; const [l1, b1] = rows[i]; return b0 + ((b1 - b0) * (lambda - l0)) / (l1 - l0); }
+  }
+  return rows[rows.length - 1][1];
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Share card source (1200 × 630) for public/og.png</title>
+<!--
+  Source for public/og.png. Serve the repository root and screenshot this page at 1200 × 630:
+    python3 -m http.server 8000
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+      --window-size=1200,630 --virtual-time-budget=4000 --screenshot=public/og.png http://127.0.0.1:8000/design/og-card.html
+  The curves are drawn from public/model.js, so re-render after the engine changes.
+-->
+<style>
+  @font-face { font-family: Literata; font-weight: 200 900; src: url(../public/fonts/literata-latin.woff2) format('woff2'); }
+  html, body { margin: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #05060b; color: #eef0f6; position: relative; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  svg { position: absolute; inset: 0; }
+  .horizon { position: absolute; left: 0; right: 0; top: 118px; height: 2px; background: #fff1d6; box-shadow: 0 0 18px 3px rgb(255 176 87 / 0.6); }
+  .glow { position: absolute; left: 0; right: 0; top: 120px; height: 90px; background: linear-gradient(to bottom, rgb(255 176 87 / 0.22), transparent); }
+  .hz-label { position: absolute; left: 66px; top: 78px; margin: 0; font-size: 20px; line-height: 1; font-weight: 650; color: #fff1d6; }
+  h1 { position: absolute; left: 64px; top: 196px; margin: 0; font-family: Literata, Georgia, serif; font-weight: 400; font-size: 88px; line-height: 0.98; letter-spacing: -0.02em; }
+  .sub { position: absolute; left: 66px; top: 408px; width: 560px; margin: 0; font-size: 26px; line-height: 1.35; color: #aab1c3; }
+  .site { position: absolute; left: 66px; bottom: 48px; margin: 0; font-size: 22px; font-weight: 650; color: #eef0f6; }
+</style>
+</head>
+<body>
+<svg id="chart" viewBox="0 0 1200 630" width="1200" height="630" aria-hidden="true"></svg>
+<div class="glow"></div>
+<div class="horizon"></div>
+<p class="hz-label">The horizon: an AECI of 300</p>
+<h1>Are we at the<br>singularity?</h1>
+<p class="sub">An interactive guide to the economics of AI that improves itself. Every number is yours to change.</p>
+<p class="site">singularity.hammantlabs.com</p>
+<script type="module">
+  import * as M from '../public/model.js';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('chart');
+  const add = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); svg.append(el); return el; };
+  // the horizon (AECI 300) sits at y = 119; today's frontier sits lower right of the headline
+  const x = (t) => 640 + ((t - 2024) / (2030 - 2024)) * 620;
+  const y = (a) => 119 + ((300 - a) / (300 - 116)) * 470;
+  const WORKED = { mode: 'rising', lambda: 0.5, sK0: 0.75, c: 6 };
+  const RUNS = [
+    { p: { mode: 'constant', lambda: 1, sK: 0.75 }, color: '#e76624' },
+    { p: { mode: 'constant', lambda: 0.5, sK: 0.75 }, color: '#e76624' },
+    { p: { mode: 'constant', lambda: 0.25, sK: 0.75 }, color: '#e76624' },
+    { p: WORKED, o: { uneven: { slowShare: 0.1, thetaSlow: 0.5, sigmaTau: 0.5 } }, color: '#00a888' },
+    { p: WORKED, o: { uneven: { slowShare: 0.02, thetaSlow: 0.5, sigmaTau: 0.5 } }, color: '#00a888' },
+    { p: { mode: 'rising', lambda: 1, sK0: 0.75, c: 8 }, color: '#338ced' },
+    { p: { mode: 'rising', lambda: 0.25, sK0: 0.75, c: 4 }, color: '#338ced' },
+    { p: WORKED, color: '#338ced', lead: true },
+  ];
+  for (const run of RUNS) {
+    const sim = M.scenario(run.p, run.o || {});
+    let d = '';
+    for (let i = 0; i < sim.t.length; i++) {
+      if (sim.t[i] < M.C.T_TODAY - 0.02 || sim.aeci[i] == null) continue;
+      d += `${d ? 'L' : 'M'}${x(sim.t[i]).toFixed(1)},${y(sim.aeci[i]).toFixed(1)}`;
+      if (sim.aeci[i] > 345) break;
+    }
+    add('path', { d, fill: 'none', stroke: run.color, 'stroke-width': run.lead ? 16 : 10, 'stroke-linecap': 'round', opacity: run.lead ? 0.22 : 0.1 });
+    add('path', { d, fill: 'none', stroke: run.color, 'stroke-width': run.lead ? 4 : 2.4, 'stroke-linecap': 'round', opacity: run.lead ? 1 : 0.8 });
+  }
+  // paths fade out above the horizon
+  const grad = add('linearGradient', { id: 'fade', x1: 0, x2: 0, y1: 0, y2: 1 });
+  for (const [offset, opacity] of [[0, 0.97], [1, 0.1]]) { const stop = document.createElementNS(NS, 'stop'); stop.setAttribute('offset', offset); stop.setAttribute('stop-color', '#05060b'); stop.setAttribute('stop-opacity', opacity); grad.append(stop); }
+  add('rect', { x: 0, y: 0, width: 1200, height: 117, fill: 'url(#fade)' });
+  for (const pt of M.FRONTIER) add('circle', { cx: x(pt.t).toFixed(1), cy: y(pt.aeci).toFixed(1), r: 5, fill: '#d5d9e4' });
+  add('circle', { cx: x(M.C.T_TODAY), cy: y(M.C.AECI_TODAY), r: 11, fill: 'none', stroke: '#eef0f6', 'stroke-width': 2 });
+</script>
+</body>
+</html>

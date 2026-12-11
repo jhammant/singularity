@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are we at the singularity? An interactive guide to the economics of self-improving AI</title>
+<meta name="description" content="A plain-English, hands-on guide to the paper “Recursive Self-Improvement and the Pace of AI Progress”. Move the dials and see when AI capability could explode, settle, or be paced.">
+<link rel="canonical" href="https://singularity.hammantlabs.com/">
+<meta name="theme-color" content="#05060b">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Are we at the singularity?">
+<meta property="og:title" content="Are we at the singularity?">
+<meta property="og:description" content="Not literally. But a new economics paper argues we may be in the foothills of a very fast climb. Play with its numbers and judge for yourself.">
+<meta property="og:url" content="https://singularity.hammantlabs.com/">
+<meta property="og:image" content="https://singularity.hammantlabs.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Are we at the singularity? Glowing curves of AI capability bend upwards from today’s score of 186 towards a horizon line at 300.">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Are we at the singularity?">
+<meta name="twitter:description" content="An interactive, plain-English guide to the economics of self-improving AI. Move the dials and see when capability could explode, settle, or be paced.">
+<meta name="twitter:image" content="https://singularity.hammantlabs.com/og.png">
+<meta name="twitter:image:alt" content="Glowing curves of AI capability bend upwards from today’s score of 186 towards a horizon line at 300.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+<link rel="modulepreload" href="./model.js">
+<link rel="modulepreload" href="./data.js">
+<link rel="modulepreload" href="./lib/chart.js">
+<link rel="modulepreload" href="./lib/ui.js">
+<link rel="modulepreload" href="./lib/aeciplot.js">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#aeci">Skip to the guide</a>
+
+<header class="bar" id="bar">
+  <a class="bar-home" href="#top" aria-label="Are we at the singularity? Back to the top">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M3 9.5h26" stroke="#fff1d6" stroke-width="1.6" stroke-linecap="round"/><path d="M4 27c9-1 15-5 18.5-17.5" fill="none" stroke="#338ced" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="24" r="2.4" fill="#eef0f6"/></svg>
+    <span>Are we at the singularity?</span>
+  </a>
+  <nav class="bar-nav" aria-label="Sections">
+    <details class="toc" id="toc">
+      <summary>Contents</summary>
+      <ol>
+        <li><a href="#aeci">The yardstick</a></li>
+        <li><a href="#engine">The loop and the brake</a></li>
+        <li><a href="#takeoff">Take-off or transition?</a></li>
+        <li><a href="#evidence">What the data says</a></li>
+        <li><a href="#automation">AI doing the research</a></li>
+        <li><a href="#weak-links">Weak links</a></li>
+        <li><a href="#playground">The playground</a></li>
+        <li><a href="#futures">216 futures</a></li>
+        <li><a href="#pacing">Pacing the frontier</a></li>
+        <li><a href="#caveats">How it could be wrong</a></li>
+        <li><a href="#verdict">The verdict</a></li>
+        <li><a href="#sources">Sources and method</a></li>
+      </ol>
+    </details>
+  </nav>
+  <button class="switch" id="maths-switch" type="button" role="switch" aria-checked="false">
+    <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+    <span class="switch-label">Show the maths</span>
+  </button>
+</header>
+
+<main id="top">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="hero" aria-labelledby="hero-title">
+  <div class="hero-chart" id="hero-chart" aria-hidden="true"></div>
+  <div class="hero-copy">
+    <h1 id="hero-title">Are we at the singularity?</h1>
+    <p class="hero-answer">Not yet, and not literally. But a new economics paper argues we may be in the foothills of a very fast climb. In most of the futures it examines, AI crosses a line by the end of 2028 that sits as far above today’s best models as they sit above a 2019 system that could barely string a few sentences together.</p>
+    <p class="hero-meta">A plain-English guide to <a href="https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf" rel="noopener"><cite>Recursive Self-Improvement and the Pace of AI Progress</cite></a> (Jones, Hermle, Jones, Korinek, Tonetti and McCrory, December 2026), with every number yours to change.</p>
+    <p class="hero-actions">
+      <a class="btn btn-solid" href="#playground">Play with the numbers</a>
+      <a class="btn" href="#verdict">Read the verdict</a>
+    </p>
+    <p class="hero-foot">“Most” means 69% of the 216 combinations of assumptions the authors tried. That is a count of cases, not a probability. This is an independent explainer, not affiliated with or endorsed by Anthropic or the paper’s authors.</p>
+  </div>
+  <p class="hero-key" aria-hidden="true"><span><i class="k k-dot"></i>Real models</span><span><i class="k k-line"></i>Runs of the paper’s model</span><span><i class="k k-hz"></i>The horizon, a score of 300</span></p>
+</section>
+
+<!-- ============================== AECI ============================== -->
+<section class="sec" id="aeci" aria-labelledby="aeci-h">
+  <div class="prose">
+    <h2 id="aeci-h">First, the yardstick</h2>
+    <p class="lead">The AECI is a single score for how capable an AI model is. It has risen 53 points in two years, and since October 2025 it has been rising twice as fast.</p>
+    <p>To ask whether AI progress is running away, you need a way to measure it. The paper uses the <span class="term" role="button" tabindex="0" data-term="aeci">AECI</span>, Anthropic’s version of an index built by the research institute Epoch AI. It rolls many benchmark tests into one number, so that models from different years can sit on the same scale.</p>
+    <p>Each dot below is the most capable model at the time, dated by when it was first available inside the lab. Until October 2025 the <span class="term" role="button" tabindex="0" data-term="frontier">frontier</span> climbed about 15 points a year. Since then it has climbed about 32.</p>
+  </div>
+
+  <figure class="figure" id="fig-aeci">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">The frontier bent upwards in October 2025</h3>
+      <p class="figure-sub">AECI score of the most capable model at each date, with a straight line fitted either side of 3 October 2025. Hover or tap a dot for the model.</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-m"></div><div data-table></div></div></div>
+    <p class="figure-note">Scores as of 4 December 2026, digitised from Figure 1 of the paper. “Model 2” to “Model 7” are the paper’s names for internal models. Hollow points sat below the frontier and are left out of the trend.</p>
+  </figure>
+
+  <div class="prose">
+    <p>What do 53 points feel like? In early 2024, at a score of about 133, models famously struggled to read a clock face or count the R’s in “strawberry”. Two years later, at 186, Claude writes more than 90% of the code added to Anthropic’s own codebase. “This is what 53 points of progress looks like,” the authors write. “Now imagine making that much progress again, or two or four more times.”</p>
+    <p>The scale is logarithmic, like the Richter scale for earthquakes: equal steps mean equal multiples. Roughly every 5 points doubles the length of task a model can finish on its own (measured as the tasks it completes half the time). The ruler below turns any score into that task length.</p>
+  </div>
+
+  <figure class="figure" id="fig-ruler">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">What a score means: the length of task AI can finish alone</h3>
+      <p class="figure-sub">Drag the marker along the scale, or pick a milestone. Every 5 points doubles the task length.</p>
+    </figcaption>
+    <div class="ruler" data-ruler></div>
+    <p class="figure-note">Task lengths are in human working time. GPT-2 predates the index, so its score is an estimate from the paper: about 16 doublings, or 80 points, below today.</p>
+  </figure>
+
+  <div class="prose">
+    <p>This guide treats a score of <strong>300</strong> as the horizon. It is at least as far above today’s frontier as today’s frontier is above GPT-2. On the ruler it means tasks that would take a person more than 100,000 years, a figure the authors call “so far outside the range of current benchmarks as to be almost meaningless”. That is their point: 300 stands for a level of capability “plausibly beyond even the best human experts”.</p>
+    <p>If the AECI simply kept its 2026 pace, with no further speeding up, it would reach 254 by the end of 2028 and 300 in June 2030. The paper asks whether it will speed up instead. <span class="maths-hint">Want the equations as you go? Switch on <em>Show the maths</em> at the top of the page.</span></p>
+  </div>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: the AECI">
+    <h3>Under the bonnet</h3>
+    <p>The paper assumes the AECI is linear in the log of an unobserved capability level <var>Q</var>, so a constant slope means constant exponential growth:</p>
+    <div class="eq"><div class="eq-body">AECI<sub><var>t</var></sub> = constant + <var>c</var> ln <var>Q</var><sub><var>t</var></sub> &ensp;⇒&ensp; <var>g</var><sub><var>Q</var></sub> = <span class="frac"><span>ΔAECI<sub><var>t</var></sub></span><span><var>c</var></span></span></div><span class="eq-n">(9)</span></div>
+    <p>Here ΔAECI is the slope in points per year, <var>g</var><sub><var>Q</var></sub> is the growth rate of capability, and <var>c</var> is the number of AECI points per log point of <var>Q</var>. The task-length rule is 2<sup>(AECI − 186)/5</sup> working weeks. A single change of slope on 3 October 2025 fits the 18 points with a root-mean-square error of 1.36 points, against 1.66 for the model’s smooth curve.</p>
+  </aside>
+</section>
+
+<!-- ============================== ENGINE ============================== -->
+<section class="sec" id="engine" aria-labelledby="engine-h">
+  <div class="prose">
+    <h2 id="engine-h">The engine: a loop and a brake</h2>
+    <p class="lead">AI progress is a tug of war between a feedback loop, in which better AI helps build better AI, and a brake: each new idea is harder to find than the last.</p>
+    <p>Money that earns interest on its interest grows faster and faster. AI research now has something similar. Once AI does part of the research, each improvement makes the next one arrive sooner. Economists call the extreme version <span class="term" role="button" tabindex="0" data-term="rsi">recursive self-improvement</span>.</p>
+    <p>Whether that loop runs away depends on how strong it is. Hold a microphone near its own loudspeaker. If the amplifier is turned down, a tap on the microphone dies away. Turn it up past a critical point and the sound feeds on itself until it howls. The paper’s model has exactly this kind of tipping point, set by four numbers.</p>
+  </div>
+
+  <dl class="dials-explained">
+    <div><dt><span class="sym">λ</span> Returns to research</dt><dd>If a lab doubles its researchers and <span class="term" role="button" tabindex="0" data-term="compute">compute</span>, does progress double? Usually not: people duplicate work and “step on each other’s toes”. λ runs from 0 (extra effort adds nothing) to 1 (double the effort, double the progress).</dd></div>
+    <div><dt><span class="sym">s<sub>K</sub></span> How much of research runs on compute</dt><dd>The share of research that is done by machines rather than people, which economists call the <span class="term" role="button" tabindex="0" data-term="elasticity">compute elasticity</span>. The paper’s baseline is 0.75. This is the source of the feedback: the more of research AI does, the more a better AI speeds things up.</dd></div>
+    <div><dt><span class="sym">θ</span> Weak links</dt><dd>How much AI improves on the tasks it finds hardest, such as judging which ideas are worth pursuing. At 1, AI improves evenly everywhere. At 0.5, its weakest skills improve half as fast as the rest.</dd></div>
+    <div><dt><span class="sym">β</span> Ideas get harder to find</dt><dd>The brake. The easy discoveries are made first, so each further gain takes more effort. A bigger β means the difficulty mounts faster.</dd></div>
+  </dl>
+
+  <figure class="figure" id="fig-loop">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Move the four faders and watch the loop tip</h3>
+      <p class="figure-sub">The feedback ratio is λ × s<sub>K</sub> × θ ÷ β. Below 1 the brake wins and growth settles. Above 1 the loop wins and growth explodes.</p>
+    </figcaption>
+    <div class="loop" data-loop></div>
+    <p class="figure-note">The starting position is close to the paper’s worked example: just under 1 today. If AI’s share of research (s<sub>K</sub>) rises towards 1, the same settings tip over.</p>
+  </figure>
+
+  <div class="prose">
+    <p>The first three numbers multiply together to give the strength of the loop. The fourth is the brake it has to beat. Their ratio is the one quantity to hold on to from the whole paper.</p>
+    <p>Even below 1, the loop matters. Like an amplifier that is not yet howling, it still makes everything louder: a ratio of 0.5 doubles the pace that growing budgets alone would deliver, and 0.9 multiplies it by ten.</p>
+  </div>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: the model">
+    <h3>Under the bonnet</h3>
+    <p>Two equations. First, new ideas come from a research input <var>R</var>, and get harder to find as capability <var>Q</var> rises:</p>
+    <div class="eq"><div class="eq-body"><var>g</var><sub><var>Q</var></sub> = <var>q̄</var> <var>R</var><sup><var>λ</var></sup> <var>Q</var><sup>−<var>β</var></sup></div><span class="eq-n">(2)</span></div>
+    <p>Second, research uses compute <var>K</var> and human researchers <var>L</var>, and better AI makes each unit of compute more effective:</p>
+    <div class="eq"><div class="eq-body"><var>R</var> = <var>F</var>(<var>Q</var><var>K</var>, <var>L</var>)</div><span class="eq-n">(4)</span></div>
+    <p>Put them together and take growth rates. The growth rate of capability itself speeds up or slows down according to three terms:</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = <span class="brace"><span><var>λ</var> <var>g</var><sub><var>κ</var></sub></span><small>more inputs</small></span> + ( <span class="brace"><span><var>λ</var> <var>s</var><sub><var>K</var></sub></span><small>better AI</small></span> − <span class="brace"><span><var>β</var></span><small>harder ideas</small></span> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(6)</span></div>
+    <p>where <var>g</var><sub><var>κ</var></sub> = <var>s</var><sub><var>K</var></sub><var>g</var><sub><var>K</var></sub> + (1 − <var>s</var><sub><var>K</var></sub>)<var>g</var><sub><var>L</var></sub> is the growth of compute and researchers. With uneven progress the “better AI” term becomes <var>λ</var><var>s</var><sub><var>K</var></sub><var>θ</var>. The net strength of feedback is the ratio</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span><var>λ</var> <var>s</var><sub><var>K</var></sub> <var>θ</var></span><span><var>β</var></span></span></div><span class="eq-n">(1)</span></div>
+    <p>When the ratio is below 1, growth settles at <var>λ</var><var>g</var><sub><var>κ</var></sub> / (<var>β</var> − <var>λ</var><var>s</var><sub><var>K</var></sub><var>θ</var>), which is the no-feedback rate <var>λ</var><var>g</var><sub><var>κ</var></sub>/<var>β</var> multiplied by 1 / (1 − ratio). That is the amplification shown on the gauge.</p>
+  </aside>
+</section>
+
+<!-- ============================== TAKEOFF ============================== -->
+<section class="sec" id="takeoff" aria-labelledby="takeoff-h">
+  <div class="prose">
+    <h2 id="takeoff-h">Take-off or transition?</h2>
+    <p class="lead">Speeding up is not proof of an explosion. A curve that is about to level off and a curve that is about to run away look the same at the start.</p>
+    <p>A car joining a motorway accelerates hard and then cruises. A rocket keeps accelerating. For the first few seconds the two speedometers look alike.</p>
+    <p>The model has the same two endings. If the loop beats the brake, growth feeds on itself and capability heads to infinity on a specific date: a <span class="term" role="button" tabindex="0" data-term="singularity">singularity</span>. If the brake beats the loop, growth still speeds up for a while, then settles at a higher steady pace. Economists call that second ending <span class="term" role="button" tabindex="0" data-term="semi">semi-endogenous growth</span>.</p>
+  </div>
+
+  <figure class="figure" id="fig-toy">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Same start, different endings</h3>
+      <p class="figure-sub">How fast capability grows over time, for different strengths of net feedback. Drag the fader to move the white curve.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main"><div data-legend></div><div data-plot class="ph-s"></div><p class="readout-line" data-readout aria-live="polite"></p></div>
+    </div>
+    <p class="figure-note">A toy version of the paper’s Figure 3, in arbitrary units. The shaded strip is the stretch we have lived through so far: inside it, the curves are hard to tell apart.</p>
+  </figure>
+
+  <div class="prose">
+    <p>One caution about the word itself. Nothing physical can become infinite, and the authors say so plainly: “The singularity is a mathematical feature of the model, not a literal prediction.” The model has no ceiling, but reality may have one, from the physical limits of computing or from running out of things to discover. They read a singularity in the maths as “a world in which AIs are vastly more capable than even genius-level humans”.</p>
+    <p>So the useful question is less “is the date infinite?” and more “how far does capability get, and how soon?” To answer it, we need to know which side of the tipping point we are on. That takes data.</p>
+  </div>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: the two cases">
+    <h3>Under the bonnet</h3>
+    <p>Hold <var>s</var><sub><var>K</var></sub> and input growth fixed. Equation (6) becomes</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = <var>a</var> + <var>b</var> <var>g</var><sub><var>Q</var></sub>, &ensp; <var>a</var> ≡ <var>λ</var><var>g</var><sub><var>κ</var></sub>, &ensp; <var>b</var> ≡ <var>λ</var><var>s</var><sub><var>K</var></sub> − <var>β</var></div><span class="eq-n">(7)</span></div>
+    <p>If <var>b</var> &gt; 0, <var>Q</var> reaches infinity in finite time, after</p>
+    <div class="eq"><div class="eq-body"><var>t</var><sub>∞</sub> = <span class="frac"><span>1</span><span><var>a</var></span></span> ln<span class="big">(</span>1 + <span class="frac"><span><var>a</var></span><span><var>b</var> <var>g</var><sub><var>Q</var>0</sub></span></span><span class="big">)</span></div><span class="eq-n">footnote 8</span></div>
+    <p>If <var>b</var> &lt; 0, growth converges to the semi-endogenous rate</p>
+    <div class="eq"><div class="eq-body"><var>g</var><sub><var>Q</var></sub><sup>*</sup> = <span class="frac"><span><var>λ</var> <var>g</var><sub><var>κ</var></sub></span><span><var>β</var> − <var>λ</var> <var>s</var><sub><var>K</var></sub></span></span></div><span class="eq-n">(8)</span></div>
+    <p>If growth starts below <var>g</var><sup>*</sup> it rises along the way, which is why a speed-up alone cannot tell the cases apart. The sign of <var>b</var> decides.</p>
+  </aside>
+</section>
+
+<!-- ============================== EVIDENCE ============================== -->
+<section class="sec" id="evidence" aria-labelledby="evidence-h">
+  <div class="prose">
+    <h2 id="evidence-h">What the data can and cannot tell us</h2>
+    <p class="lead">The slope of the AECI has been growing about 62% a year. Fast-growing budgets explain some of that. How much they explain decides which ending we are heading for.</p>
+    <p>Think of a company whose sales growth keeps speeding up. Maybe it keeps hiring salespeople. Maybe customers are recommending it to each other. If hiring explains everything, growth stalls when hiring stalls. If word of mouth explains it, growth feeds itself.</p>
+    <p>AI labs are certainly “hiring”: the paper takes compute to be growing about 5 times a year and research staff about 2 times. Whether that is enough to explain the speed-up depends on λ. If doubling a lab’s inputs nearly doubles its progress (λ near 1), input growth <em>more</em> than explains the acceleration, so the feedback must be net negative: the brake is winning. If extra inputs add little (λ small), they explain only a sliver, and the rest has to be feedback.</p>
+  </div>
+
+  <figure class="figure" id="fig-budget">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Splitting the acceleration between inputs and feedback</h3>
+      <p class="figure-sub">The measured acceleration is 0.48 a year. Drag λ to see how much of it growing inputs account for, and what is left over for feedback.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main"><div class="budget" data-budget></div><p class="readout-line" data-readout aria-live="polite"></p></div>
+    </div>
+    <p class="figure-note">Acceleration is the yearly change in the log of the AECI’s slope: 0.48 means the slope grows about 62% a year. Input growth combines compute (5× a year) and researchers (2× a year), weighted by s<sub>K</sub>.</p>
+  </figure>
+
+  <div class="prose">
+    <p>At the baseline, the dividing line sits near λ = 0.35. Below it the leftover feedback is positive and the model explodes. Above it the feedback is negative and growth settles. Nobody knows λ for AI research with any precision, which is why the authors run a range.</p>
+    <p>The awkward part is that every value of λ fits the data so far about equally well. The curves only part company in the future.</p>
+  </div>
+
+  <figure class="figure" id="fig-const">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Four values of λ fit the past equally well, then part ways</h3>
+      <p class="figure-sub">The AECI projected to 2031, holding compute’s share of research at 0.75. The white line is your λ from the fader above.</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-l"></div><div data-table></div></div></div>
+    <p class="figure-note">Our re-run of the paper’s Figure 5. Paths are cut at 400. In the paper, λ = 0.1 reaches infinity in May 2028 and λ = 0.25 in July 2029; λ = 0.5 settles at 5.2 years of 2025 progress per year and λ = 1 at 2.5.</p>
+  </figure>
+
+  <div class="prose">
+    <p>Notice what the slower paths still do. With λ = 0.5 there is no explosion, yet the AECI settles at more than five years’ worth of 2025-style progress every year. “In some ways,” the authors write, “the distinction between a takeoff and a transition is misleading.” The more practical question is when capability passes a level like 300.</p>
+  </div>
+
+  <figure class="figure" id="fig-c300">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">With a fixed share, 300 arrives by early 2030 whether or not growth explodes</h3>
+      <p class="figure-sub">The date the AECI reaches 300 for each λ, at three fixed values of compute’s share of research (s<sub>K</sub>).</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-s"></div></div></div>
+    <p class="figure-note">From our grid of 108 constant-share cases. In the paper the dates run from November 2027 to February 2030; even the slowest is a few months ahead of the plain 2026 trend line, which reaches 300 in June 2030.</p>
+  </figure>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: estimation">
+    <h3>Under the bonnet</h3>
+    <p>In AECI units, equation (7) is</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln ΔAECI<sub><var>t</var></sub></span><span>d<var>t</var></span></span> = <var>a</var> + <var>b̃</var> ΔAECI<sub><var>t</var></sub>, &ensp; <var>b̃</var> ≡ <var>b</var>/<var>c</var></div><span class="eq-n">(10)</span></div>
+    <p>The scale factor <var>c</var> is positive, so the data pin down the <em>sign</em> of the feedback without knowing <var>c</var>. Averaged over the sample:</p>
+    <div class="eq"><div class="eq-body">0.48 = <var>λ</var> <var>g</var><sub><var>κ</var></sub> + <var>b̃</var> <span class="ovl">ΔAECI</span></div><span class="eq-n">(11)</span></div>
+    <p>Least squares cannot separate <var>a</var> and <var>b̃</var>: the unrestricted best fit has <var>a</var> = 0.57 with a slightly negative <var>b̃</var>, but any <var>a</var> from 0 to about 2 fits. So the authors impose <var>a</var> = <var>λ</var><var>g</var><sub><var>κ</var></sub> from outside data, with <var>g</var><sub><var>κ</var></sub> = <var>s</var><sub><var>K</var></sub> ln 5 + (1 − <var>s</var><sub><var>K</var></sub>) ln 2 (1.38 at <var>s</var><sub><var>K</var></sub> = 0.75), and estimate only <var>b̃</var>. Each fit has an error of about 1.7 AECI points. The sign flips where <var>λ</var> = 0.48 / <var>g</var><sub><var>κ</var></sub> ≈ 0.35.</p>
+  </aside>
+</section>
+
+<!-- ============================== AUTOMATION ============================== -->
+<section class="sec" id="automation" aria-labelledby="automation-h">
+  <div class="prose">
+    <h2 id="automation-h">When AI does more of the research</h2>
+    <p class="lead">If AI takes over a growing share of research work, the loop gets stronger as it runs. In the paper’s model, an explosion within a few years then becomes the usual result.</p>
+    <p>So far we held fixed how much of research runs on compute. But that share is unlikely to stand still. As models improve they take over tasks that people used to do, and the share drifts up towards 1: research done almost entirely by machines.</p>
+    <p>That changes the picture. With a fixed share, only low values of λ exploded. With a rising share the loop’s gain keeps climbing, and the authors find that the brake rarely keeps up. Of their twelve sample paths, eleven reach infinity, the last of them in December 2028.</p>
+  </div>
+
+  <figure class="figure" id="fig-rising">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">With a rising share, almost every path runs away</h3>
+      <p class="figure-sub">AECI paths for four values of λ when AI steadily takes over research tasks. Change the three assumptions on the left.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main"><div data-legend></div><div data-plot class="ph-l"></div><div data-table></div></div>
+    </div>
+    <p class="figure-note">Our re-run of the paper’s Figures 7 and 9. Paths are cut at 400.</p>
+  </figure>
+
+  <div class="prose">
+    <p>Two of those controls need a word. The <span class="term" role="button" tabindex="0" data-term="c">scale factor <em>c</em></span> says how much real research capability one AECI point stands for: a smaller <em>c</em> means each point is a bigger step, so the takeover of research happens sooner. The authors cannot measure it directly and try 4, 6 and 8. The other, <span class="term" role="button" tabindex="0" data-term="sigma">σ</span>, is how easily AI-run compute can stand in for human researchers. It turns out to matter little unless it is very close to 1.</p>
+  </div>
+
+  <figure class="figure" id="fig-share">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Compute’s share of research climbs towards 1</h3>
+      <p class="figure-sub">The share of research done by machines (s<sub>K</sub>) along each path above. A line stops where its path leaves that chart.</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-s"></div></div></div>
+  </figure>
+
+  <figure class="figure" id="fig-r300">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Most rising-share cases reach 300 before the end of 2028</h3>
+      <p class="figure-sub">The date the AECI reaches 300 for each λ and each scale factor <em>c</em>, at the starting share chosen above.</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-s"></div></div></div>
+    <p class="figure-note">From our grid of 108 rising-share cases (σ = 1.1). In the paper, 94% of these cases reach 300 by the end of 2028 and 82% explode. <span class="notprob">These shares reflect the paper’s grid of parameter values. They are not probabilities.</span></p>
+  </figure>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: the rising elasticity">
+    <h3>Under the bonnet</h3>
+    <p>The research input is a CES function of effective compute <var>Q</var><var>K</var> and researchers <var>L</var>, with elasticity of substitution <var>σ</var> &gt; 1. The compute elasticity then follows</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span><var>s</var><sub><var>K</var><var>t</var></sub></span><span>1 − <var>s</var><sub><var>K</var><var>t</var></sub></span></span> = <span class="big">(</span><span class="frac"><span><var>Q</var><sub><var>t</var></sub><var>K</var><sub><var>t</var></sub></span><span><var>L</var><sub><var>t</var></sub></span></span><span class="big">)</span><sup>1 − 1/<var>σ</var></sup></div><span class="eq-n">Section 4</span></div>
+    <p>and rises to 1 as effective compute outgrows the workforce. Equation (6) still holds with <var>s</var><sub><var>K</var><var>t</var></sub> moving, so in the long run the feedback term is <var>λ</var> − <var>β</var>, and growth explodes when</p>
+    <div class="eq"><div class="eq-body"><var>λ</var> &gt; <var>β</var></div><span class="eq-n">(12)</span></div>
+    <p>This case needs a value for <var>c</var>, because the share rises with <var>Q</var> and <var>g</var><sub><var>Q</var></sub> = ΔAECI/<var>c</var>. At the 2025 pace, <var>c</var> = 4, 6 and 8 mean <var>Q</var> grows 46×, 13× and 6.8× a year. Weak links between tasks might suggest <var>σ</var> &lt; 1, but as AI takes over tasks the aggregate behaves as if <var>σ</var> &gt; 1 (Appendix B).</p>
+  </aside>
+</section>
+
+<!-- ============================== WEAK LINKS ============================== -->
+<section class="sec" id="weak-links" aria-labelledby="weak-h">
+  <div class="prose">
+    <h2 id="weak-h">Weak links: the slowest task sets the pace</h2>
+    <p class="lead">If AI improves slowly at even a small part of research, that part ends up setting the pace. But progress can surge first.</p>
+    <p>Picture a restaurant kitchen where every dish needs every station. Make the grill ten times faster and the kitchen is still only as quick as the one chef making sauce by hand. Worse, the faster everything else gets, the more of the evening is spent waiting for sauce.</p>
+    <p>Research may work the same way. AI has improved quickly at tasks that are easy to check, such as coding and mathematics. It may improve more slowly at “research taste”: good judgement about which ideas are worth trying. The dial θ captures this. When AI gets 1% better on average, it gets θ% better at the tasks it finds hardest.</p>
+  </div>
+
+  <figure class="figure" id="fig-longrun">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">In the long run, the hardest tasks decide between a crawl and an explosion</h3>
+      <p class="figure-sub">Long-run pace of progress for every pairing of λ and θ, in years of 2025 progress per year. Hover or tap to read a value.</p>
+    </figcaption>
+    <div class="figure-body"><div class="figure-main"><div data-legend></div><div data-plot class="ph-m"></div></div></div>
+    <p class="figure-note">Our version of the paper’s Figure 10: compute’s share starting at 0.75, <em>c</em> = 6. The recent pace, since October 2025, is 2.1 years of 2025 progress per year.</p>
+  </figure>
+
+  <div class="prose">
+    <p>The long run is only half the story. Spending shifts towards the slow tasks gradually, and in the meantime AI is taking over more of the work. So the AECI can surge for a couple of years before the weak links bite.</p>
+    <p>In the paper’s example, 2% of research tasks improve half as fast as the rest (θ = 0.5). The AECI still gains 144 points over 2027 and 2028, more than nine years of 2025-style progress, before settling at about twice the 2025 pace. Try it.</p>
+  </div>
+
+  <figure class="figure" id="fig-surge">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">A surge, then a slowdown</h3>
+      <p class="figure-sub">The AECI when some research tasks improve more slowly (λ = 0.5, <em>c</em> = 6, share starting at 0.75). Set how many tasks are slow and how slow they are.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main">
+        <div data-legend></div><div data-plot class="ph-l"></div>
+        <div class="readouts" data-readouts aria-live="polite"></div>
+        <h4 class="subplot-title">The pace along each path, in years of 2025 progress per year</h4>
+        <div data-plot2 class="ph-s"></div>
+        <div data-table></div>
+      </div>
+    </div>
+    <p class="figure-note">Our re-run of the paper’s Figure 11. In the paper, with 2% slow tasks the AECI is 335 at the end of 2028 and the pace peaks at 6.3; with 10% it is 290 and peaks at 3.7. A third case, where the slow tasks are the last 2% to be automated, gives 260 and 3.5. All three settle at 2.1.</p>
+  </figure>
+
+  <div class="prose">
+    <p>How much does this matter for the horizon? With θ at 0.75, every case the authors run still reaches 300 by October 2029. If θ is 0.25 or lower and λ is high, the date moves into the 2030s. “For now,” they write, “any value is speculative.” Nobody has measured θ.</p>
+  </div>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: uneven progress">
+    <h3>Under the bonnet</h3>
+    <p>Each research task <var>i</var> gets its own power <var>θ</var><sub><var>i</var></sub> on capability, and tasks combine as weak links (an elasticity of substitution below 1). The acceleration equation becomes</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = <var>λ</var> <var>g</var><sub><var>κ</var></sub> + ( <var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> <var>θ̄</var><sub><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(14)</span></div>
+    <p>where <var>θ̄</var><sub><var>t</var></sub> is the average of <var>θ</var><sub><var>i</var></sub> weighted by where compute is spent. Cost-minimising labs move compute towards the slow tasks, so <var>θ̄</var> drifts down to the lowest value, <var>θ</var>. Growth explodes only if</p>
+    <div class="eq"><div class="eq-body"><var>λ</var> <var>θ</var> − <var>β</var> &gt; 0</div><span class="eq-n">(15)</span></div>
+    <p>and otherwise settles at</p>
+    <div class="eq"><div class="eq-body"><var>g</var><sub><var>Q</var></sub><sup>*</sup> = <span class="frac"><span><var>λ</var> <var>g</var><sub><var>K</var></sub></span><span><var>β</var> − <var>λ</var> <var>θ</var></span></span></div><span class="eq-n">(16)</span></div>
+    <p>The product <var>s</var><sub><var>K</var></sub><var>θ̄</var> starts at today’s share and ends at <var>θ</var>. If <var>θ</var> is below today’s share, feedback ends up weaker than it is now, even though AI eventually does all the research.</p>
+  </aside>
+</section>
+
+<!-- ============================== PLAYGROUND ============================== -->
+<section class="sec sec-wide" id="playground" aria-labelledby="play-h">
+  <div class="prose">
+    <h2 id="play-h">The playground: set every dial yourself</h2>
+    <p class="lead">Choose your own assumptions and see where the model takes the AECI.</p>
+    <p>Everything from the sections above is here in one place. Start from a preset or move the faders. The address bar updates as you go, so you can share the exact scenario you built.</p>
+  </div>
+
+  <div class="figure play" id="fig-play">
+    <div class="play-presets" data-presets></div>
+    <div class="figure-body has-controls">
+      <div class="controls play-controls" data-controls></div>
+      <div class="figure-main">
+        <div class="readouts readouts-big" data-readouts aria-live="polite"></div>
+        <div data-legend></div>
+        <div class="play-stage">
+          <p class="play-now" data-now aria-hidden="true"></p>
+          <div data-plot class="ph-l"></div>
+        </div>
+        <div data-table></div>
+        <p class="play-share"><button type="button" class="btn" data-copy>Copy a link to this scenario</button> <span data-copied role="status"></span></p>
+      </div>
+    </div>
+    <p class="figure-note">This is our own re-implementation of the paper’s model, fitted to the 18 frontier points. Numbers can differ slightly from the published ones. A date of infinity is where the maths runs away, not a literal forecast.</p>
+  </div>
+</section>
+
+<!-- ============================== FUTURES ============================== -->
+<section class="sec" id="futures" aria-labelledby="futures-h">
+  <div class="prose">
+    <h2 id="futures-h">216 futures on one chart</h2>
+    <p class="lead">Across the 216 combinations of assumptions the authors tried, 69% reach an AECI of 300 by the end of 2028. That is a count of cases, not a forecast.</p>
+    <p>Rather than pick one set of dials, the paper runs a grid: 108 cases with compute’s share of research held constant, and 108 where it rises. In every one, capability improves faster over the next two years than it did in 2026. They differ in how soon, and how abruptly, they leave today behind.</p>
+  </div>
+
+  <figure class="figure" id="fig-fan">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Most of the grid reaches the horizon before the end of 2028</h3>
+      <p class="figure-sub">For each date: the median case (line), the middle half of cases (darker band) and all of them (lighter band). The chart stops at 300.</p>
+    </figcaption>
+    <div class="fan-grid">
+      <div class="fan-panel" data-panel="constant"><div class="fan-stat" data-stat></div><div data-plot class="ph-m"></div></div>
+      <div class="fan-panel" data-panel="rising"><div class="fan-stat" data-stat></div><div data-plot class="ph-m"></div></div>
+    </div>
+    <div data-legend></div>
+    <div data-table></div>
+    <p class="figure-note">Recomputed from our own grid of the same 216 cases; the paper’s figures are 44% and 94% (69% overall), with median dates of February 2029 and January 2028. No pacing policies are assumed. <span class="notprob">The bands and percentages reflect the paper’s grid of parameter values. They are not probabilities.</span></p>
+  </figure>
+
+  <div class="prose">
+    <p>Why not call 69% a probability? Because the grid is a list of assumptions, evenly spaced, with nothing to say which are more likely. If the true λ is high and the share of research done by AI stays put, the constant panel is the relevant one. If AI keeps taking over research tasks, as the authors think plausible, it is the rising panel.</p>
+    <p>The starting point is uncertain too. The AECI is itself estimated from benchmarks, and the size of the October 2025 kink, a 2.1-fold rise in slope, has a 95% confidence interval from 1.7 to 2.6. Re-run everything at either end and the headline share moves a long way.</p>
+  </div>
+
+  <figure class="figure" id="fig-ci">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">The 69% depends on how sharp the kink really was</h3>
+      <p class="figure-sub">Share of cases reaching 300 by the end of 2028 if the slope rose by a factor of 1.7 (low end), 2.1 (baseline) or 2.6 (high end).</p>
+    </figcaption>
+    <div class="ci" data-ci></div>
+    <p class="figure-note">The paper’s published numbers (Section 7 and Figure 16), not recomputed here. Estimating the model on each of 1,000 resamples of the benchmarks gives an average of 71%, with a 95% interval from 34% to 100%. <span class="notprob">These shares reflect the paper’s grid of parameter values. They are not probabilities.</span></p>
+  </figure>
+</section>
+
+<!-- ============================== PACING ============================== -->
+<section class="sec" id="pacing" aria-labelledby="pacing-h">
+  <div class="prose">
+    <h2 id="pacing-h">Pacing the frontier</h2>
+    <p class="lead">In the model, freezing budgets can delay an explosion but cannot prevent one. A short wait before putting each new model to work on AI research can do as much, because it acts on the loop itself.</p>
+    <p>“Acceleration is a choice,” the authors write. The paths so far assume labs keep growing their compute and staff and use every new model for research straight away. The paper tests two ways to slow down.</p>
+    <p><strong>Squeeze the inputs.</strong> Freeze compute and headcount from January 2027, or cut them in half and keep shrinking them. A freeze removes the push from growing budgets but leaves the loop running. If the loop was already winning, it still wins, only later. To stop an explosion the inputs have to shrink every year, fast enough to offset the feedback: about 46% a year in the paper’s worked example.</p>
+    <p><strong>Slow the loop.</strong> Wait a set time before using each new model for AI research. The frontier still gets harder to push at once, while the help from better AI arrives late. And the faster progress runs, the further behind the working model falls: at today’s pace a one-month wait means using a model 2.7 points behind the frontier; at 120 points a year it is 10 points behind. The policy tightens by itself.</p>
+  </div>
+
+  <figure class="figure" id="fig-policy">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Try a policy on your scenario</h3>
+      <p class="figure-sub">Your scenario from the playground, with and without pacing from 1 January 2027.</p>
+    </figcaption>
+    <div class="figure-body has-controls">
+      <div class="controls" data-controls></div>
+      <div class="figure-main">
+        <p class="scenario-chip" data-chip></p>
+        <div class="readouts" data-readouts aria-live="polite"></div>
+        <div data-legend></div><div data-plot class="ph-l"></div><div data-table></div>
+      </div>
+    </div>
+    <p class="figure-note">In the paper’s worked example (rising share, λ = 0.5, <em>c</em> = 6), waits of 1, 2, 3, 6 and 12 months push the date of 300 back by 5, 8, 11, 17 and 27 months. With any wait there is no date of infinity, though growth can keep speeding up.</p>
+  </figure>
+
+  <div class="prose">
+    <p>Why is the delay longer than the wait? Because the lab is always working with an older model, research is slower all the way along, and the lost time adds up. There are diminishing returns, though: even a wait that never ends reaches 300 in 2034 in the worked example, because compute and staff keep growing.</p>
+    <p>Now apply each policy to all 216 cases at once.</p>
+  </div>
+
+  <figure class="figure" id="fig-table1">
+    <figcaption class="figure-head">
+      <h3 class="figure-title">Six policies across all 216 cases</h3>
+      <p class="figure-sub">When each case reaches 300 under the selected policy. Pick a row in the table to move the chart.</p>
+    </figcaption>
+    <div class="t1" data-t1></div>
+    <div data-legend></div>
+    <div data-plot class="ph-s"></div>
+    <p class="figure-note">Policies start on 1 January 2027. “Ours” is recomputed from our grid; “paper” is Table 1 as published. Explosive cases are those that reach infinity without pacing; transition cases settle. <span class="notprob">The percentages reflect the paper’s grid of parameter values. They are not probabilities.</span></p>
+  </figure>
+
+  <div class="prose">
+    <ul class="insights">
+      <li><strong>A freeze works where it is least needed.</strong> In the cases that settle anyway, progress depends on growing inputs, so a freeze delays 300 by more than five years. In the explosive cases the loop sustains itself, and the freeze buys about three months.</li>
+      <li><strong>A one-month wait matches a permanent freeze in the explosive cases.</strong> Both delay 300 by a median of 3.4 months. A three-month wait more than doubles that.</li>
+      <li><strong>Nobody knows which case we are in, so the two may work best together.</strong> With a freeze and a three-month wait, 20% of cases still reach 300 by the end of 2028, down from 69% (shares of the grid, not probabilities).</li>
+    </ul>
+    <p>This is not hypothetical. Anthropic has said it delayed the pretraining of its next frontier model by at least six weeks and will experiment with a 14-day waiting period before using new frontier models for capabilities research. The paper’s baseline results are best read as what happens without pacing of this kind.</p>
+  </div>
+
+  <aside class="bonnet" data-maths hidden aria-label="Under the bonnet: pacing">
+    <h3>Under the bonnet</h3>
+    <p>A freeze sets <var>g</var><sub><var>K</var></sub> = <var>g</var><sub><var>L</var></sub> = 0, which removes the input term and leaves the feedback term:</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = ( <var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(17)</span></div>
+    <p>The sign of the bracket is unchanged, so a freeze postpones an explosion without preventing it. Halving both inputs cuts the AECI’s slope by a factor of 2<sup><var>λ</var></sup>; shrinking them at rate <var>δ</var> afterwards adds a drag:</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = −<var>λ</var><var>δ</var> + ( <var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> − <var>β</var> ) <var>g</var><sub><var>Q</var></sub></div><span class="eq-n">(18)</span></div>
+    <p>A waiting period <var>τ</var> means the research is done by the older model <var>Q</var><sub><var>t</var>−<var>τ</var></sub>, while difficulty depends on the frontier:</p>
+    <div class="eq"><div class="eq-body"><span class="frac"><span>d ln <var>g</var><sub><var>Q</var></sub></span><span>d<var>t</var></span></span> = <var>λ</var> <var>g</var><sub><var>κ</var></sub> + <span class="brace"><span><var>λ</var> <var>s</var><sub><var>K</var><var>t</var></sub> <var>g</var><sub><var>Q</var>, <var>t</var>−<var>τ</var></sub></span><small>better AI, with a lag</small></span> − <span class="brace"><span><var>β</var> <var>g</var><sub><var>Q</var><var>t</var></sub></span><small>harder ideas</small></span></div><span class="eq-n">(20)</span></div>
+    <p>As long as <var>β</var> &gt; 0, any wait removes the finite-time singularity: progress over each waiting period is done by models that already exist, so it is finite (footnote 13). In explosive cases growth still accelerates, with each period’s pace approaching the feedback ratio times the pace one period earlier.</p>
+  </aside>
+</section>
+
+<!-- ============================== CAVEATS ============================== -->
+<section class="sec" id="caveats" aria-labelledby="caveats-h">
+  <div class="prose">
+    <h2 id="caveats-h">How could this be wrong?</h2>
+    <p class="lead">The authors list four ways their own analysis could mislead. They deserve as much attention as the headline number.</p>
+  </div>
+  <div class="caveats">
+    <article>
+      <h3>The yardstick may be bent</h3>
+      <p>The AECI blends many tests into one score. Progress may come far more easily where answers can be checked, such as coding, mathematics and puzzles, than elsewhere. Nobody has an independent measure of how hard each test is, so difficulty and capability are estimated together, using formulas that may be wrong. And the tests were not chosen at random.</p>
+      <p>If so, the acceleration itself may be mismeasured, or a poor guide to what comes next. The confidence interval above captures only part of this.</p>
+    </article>
+    <article>
+      <h3>The past may not hold</h3>
+      <p>The model assumes a stable relationship between research effort and progress, measures it on less than three years of data, and extends it. That relationship could shift. Progress might become much harder just beyond today’s level, in a way no curve fitted to the past would show.</p>
+      <p>The weak-links section is one version of this worry. There could be others that nobody has thought to model.</p>
+    </article>
+    <article>
+      <h3>Intelligence is not GDP</h3>
+      <p>A soaring index is not the same as a transformed world. “AI geniuses may come up with many ideas for curing cancer,” the authors write, “but we will need to run experiments in the real world, prove that the cures work, and obtain regulatory approval.”</p>
+      <p>An intelligence explosion in a data centre could arrive without matching gains, in the near term, in productivity or life expectancy. How long the rest of the economy takes to follow is a separate question.</p>
+    </article>
+    <article>
+      <h3>None of this is a law of nature</h3>
+      <p>The acceleration is the result of choices that labs make under rules and regulations. Society could pace the frontier: slower growth in compute, safety standards before training beyond a given capability, or waiting periods before new models are turned on AI research.</p>
+      <p>Every result outside the pacing section assumes none of that happens. Read them as “what if nobody slows down”, not as destiny.</p>
+    </article>
+  </div>
+  <div class="prose">
+    <p class="ours-note"><span class="tag">Our additions</span> Two more cautions, from us rather than the paper. First, this is one model among several: the authors note that Garicano and Imas, working with one of the same equations, conclude there is not yet convincing evidence of an intelligence explosion. Second, five of the six authors work at an AI company, and the paper uses that company’s measurements of its own models. They publish the data and invite others to test their assumptions, which is the right way to handle that, but it is worth knowing.</p>
+  </div>
+</section>
+
+<!-- ============================== VERDICT ============================== -->
+<section class="sec" id="verdict" aria-labelledby="verdict-h">
+  <div class="prose">
+    <h2 id="verdict-h">So, are we at the singularity?</h2>
+    <p class="lead">Not literally. But the paper makes a serious case that we may be in the foothills of a very fast climb, unless progress is deliberately paced.</p>
+  </div>
+
+  <div class="verdict" aria-labelledby="verdict-ours">
+    <p class="tag" id="verdict-ours">Our reading, not the paper’s</p>
+    <p class="verdict-line">No one is at a singularity, and the paper does not say we are. It says the slope is steepening, and that on most of the assumptions it tries, the climb gets very steep, very soon.</p>
+    <div class="verdict-cols">
+      <div>
+        <h3>Why take it seriously</h3>
+        <ul>
+          <li>The speed-up is measured, not assumed: the AECI’s slope more than doubled in October 2025 and other measures point the same way.</li>
+          <li>The conclusion does not hang on an explosion. Leaving weak links aside, even the paths that settle pass 300 by early 2030.</li>
+          <li>If AI keeps taking over research tasks, 94% of the cases tried reach 300 by the end of 2028.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Why hold it loosely</h3>
+        <ul>
+          <li>The “singularity” is where the model’s maths breaks down. The authors call it “a mathematical feature of the model, not a literal prediction”.</li>
+          <li>The key dials, λ and θ, have not been measured. With stubborn weak links, 300 slips into the 2030s.</li>
+          <li>The 69% moves between 39% and 96% within the measurement error of the index alone, and pacing policies change it again.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="notprob">Every share quoted here reflects the paper’s grid of parameter values. They are not probabilities.</p>
+  </div>
+
+  <figure class="authors-line">
+    <p class="tag">The authors’ bottom line, in their words</p>
+    <blockquote>
+      <p>“Informed by this research, our subjective guess is that, absent further efforts to pace AI progress, there is a better than even chance that by the end of 2028, AI will be vastly more capable than the best humans at most cognitive tasks.”</p>
+    </blockquote>
+    <figcaption>Jones, Hermle, Jones, Korinek, Tonetti and McCrory, <cite>Recursive Self-Improvement and the Pace of AI Progress</cite>, page 33. A subjective guess by the authors, separate from the 69% count of cases.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <h3>What an AECI of 300 would mean</h3>
+  </div>
+  <div class="goodill">
+    <div>
+      <h4>For good</h4>
+      <p>The authors expect systems at that level to outdo the best people at cognitive work across biology, medicine, physics, materials science, chip design, robotics, chemistry and economics. Beyond science, they imagine superb business and financial advice, help with mental health, and “an astoundingly good and personalized tutor and life coach” for everyone.</p>
+    </div>
+    <div>
+      <h4>For ill</h4>
+      <p>“In the wrong hands,” they write, the same capabilities could be turned to cyberattacks, designing bioweapons, autonomous drone attacks and social manipulation. Their closing line: ensuring society gets the benefits while avoiding the harms “is of paramount importance”.</p>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h3>What to watch</h3>
+    <p>Three kinds of evidence would tell us which of these worlds we are in.</p>
+    <ol class="watch">
+      <li><strong>The slope of the index.</strong> If the frontier keeps to about 32 points a year, October 2025 was a one-off step and 300 is a 2030 story. If the slope keeps growing by around 60% a year, the model’s steeper paths are in play. Each new frontier model is a data point.</li>
+      <li><strong>Evidence on λ and θ.</strong> Does doubling a lab’s compute and staff come close to doubling its progress? Is AI improving at research judgement as fast as at coding? Is the share of research spending that goes on compute rising? These decide between the panels above.</li>
+      <li><strong>Pacing in practice.</strong> Waiting periods like the 14-day experiment, delays to training runs, and above all whether any of it holds across labs rather than within one.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== SOURCES ============================== -->
+<section class="sec" id="sources" aria-labelledby="sources-h">
+  <div class="prose">
+    <h2 id="sources-h">Sources and method</h2>
+    <p class="lead">Everything here comes from one paper and our own re-implementation of its model.</p>
+    <h3>The paper</h3>
+    <p>Charles I. Jones, Johannes Hermle, Benjamin F. Jones, Anton Korinek, Christopher Tonetti and Peter McCrory, <a href="https://www.anthropic.com/research/working-papers/2026-04/recursive-self-improvement-and-the-pace-of-ai-progress.pdf" rel="noopener"><cite>Recursive Self-Improvement and the Pace of AI Progress</cite></a>, The Anthropic Institute Working Paper 2026-04, 10 December 2026. Quotations are from that paper. Its authors note that the views expressed are their own.</p>
+    <h3>How this page was made</h3>
+    <ul>
+      <li><strong>Data.</strong> The 18 frontier points and 3 below-frontier points were digitised from the paper’s Figure 1, to about ±0.1 points and ±1 day. Fitting a line either side of 3 October 2025 gives 15.3 and 32.3 points a year, matching the paper.</li>
+      <li><strong>Model.</strong> The charts run a JavaScript re-implementation of the paper’s equations in your browser: the same fit to the 18 points, then a simulation forward. Our numbers can differ slightly from the published ones. Where a figure is quoted from the paper instead of recomputed, the note under the chart says so.</li>
+      <li><strong>The grid.</strong> The 216 cases follow the paper’s description: 36 values of λ at three constant shares, and 12 values of λ at three starting shares and three scale factors.</li>
+      <li><strong>Task lengths.</strong> A score of 186 is taken as one 40-hour working week, doubling every 5 points, as in the paper.</li>
+      <li><strong>Code.</strong> The source is on GitHub at <a href="https://github.com/jhammant/singularity" rel="noopener">github.com/jhammant/singularity</a> under the MIT licence. Corrections are welcome there.</li>
+    </ul>
+    <h3>Glossary</h3>
+  </div>
+  <dl class="glossary" id="glossary"></dl>
+  <div class="prose">
+    <h3>Disclaimer</h3>
+    <p>This is an independent explainer. It is not affiliated with, endorsed by or reviewed by Anthropic, The Anthropic Institute or the paper’s authors. Any errors in explaining or re-implementing their work are ours. It describes a research model, not a forecast you should rely on for decisions.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>Made by <a href="https://hammantlabs.com/" rel="noopener">Jon Hammant</a>. Text set in Literata, used under the SIL Open Font Licence.</p>
+</footer>
+
+<div class="gloss-pop" id="gloss-pop" role="tooltip" hidden></div>
+<noscript><p class="noscript">The charts on this page need JavaScript. The text can be read without it.</p></noscript>
+</body>
+</html>
