@@ -1,0 +1,21 @@
+// Plain-English definitions, used by the hover/tap glossary and the list at the foot of the page.
+export const GLOSSARY = {
+  aeci: { term: 'AECI', def: 'Anthropic’s version of the Epoch Capabilities Index: one score for how capable an AI model is, built from many benchmark tests. It is in log-like units, so each extra 5 points roughly doubles the length of task a model can finish.' },
+  frontier: { term: 'Frontier', def: 'The most capable AI model that exists at a given moment. The paper tracks the frontier inside one lab, dating each model by when it was first available internally.' },
+  horizon: { term: 'Task length (time horizon)', def: 'The length of task, measured in human working time, that a model completes successfully half the time. About one working week at an AECI of 186.' },
+  compute: { term: 'Compute', def: 'The computing power, mostly specialised chips in data centres, used to train AI models and run experiments. The paper takes research compute to be growing about fivefold a year.' },
+  rsi: { term: 'Recursive self-improvement', def: 'AI systems doing the research that produces their own successors, so each generation speeds up the arrival of the next.' },
+  ratio: { term: 'Feedback ratio', def: 'λ × s_K × θ ÷ β: the strength of the self-improvement loop divided by the rate at which ideas get harder to find. Above 1, growth explodes in the model. Below 1, it settles.' },
+  lambda: { term: 'λ, returns to research', def: 'How much extra progress a lab gets from extra researchers and compute at a given moment. At 1, doubling inputs doubles progress. Below 1, people duplicate effort and “step on each other’s toes”.' },
+  beta: { term: 'β, ideas get harder to find', def: 'How quickly further progress gets more difficult as capability rises, because the easier discoveries are made first.' },
+  elasticity: { term: 'Compute elasticity (s_K)', def: 'The percentage rise in research output from a 1% rise in compute. If labs spend efficiently it equals compute’s share of research spending, so it also tells you how much of research is done by machines. The paper’s baseline is 0.75.' },
+  theta: { term: 'θ, weak links', def: 'How much AI improves at the research tasks it finds hardest when it improves 1% on average. At 1 progress is even; below 1 the hardest tasks lag and eventually set the pace.' },
+  c: { term: 'Scale factor c', def: 'The number of AECI points that equal one “log point” (a 2.7-fold rise) in the capability that matters for research. Smaller values mean each AECI point is a bigger step. The paper tries 4, 6 and 8.' },
+  sigma: { term: 'σ, elasticity of substitution', def: 'How easily AI-run compute can stand in for human researchers. Above 1, compute’s share of research rises as AI improves. The paper’s baseline is 1.1.' },
+  semi: { term: 'Semi-endogenous growth', def: 'Growth that depends on ever-growing research effort to offset ideas getting harder to find. It settles at a steady rate instead of exploding. The standard way economists model long-run technical progress.' },
+  singularity: { term: 'Singularity', def: 'In this paper, the date at which the model’s capability measure reaches infinity. The authors call it “a mathematical feature of the model, not a literal prediction” and read it as a world where AI is vastly more capable than the best people.' },
+  explosion: { term: 'Intelligence explosion', def: 'Self-reinforcing growth in AI capability: the case where the feedback ratio is above 1 and progress keeps accelerating without limit in the model.' },
+  years2025: { term: 'Years of 2025 progress per year', def: 'A unit of pace. One year of 2025 progress is 15.3 AECI points, the rate before October 2025. The recent pace of 32.3 points a year is 2.1 years of 2025 progress per year.' },
+  pacing: { term: 'Pacing the frontier', def: 'Deliberately slowing AI progress, for example by freezing research budgets or by waiting before using each new model for AI research.' },
+  effective: { term: 'Effective compute', def: 'Compute multiplied by the capability of the AI running on it. Better AI makes every chip do more research.' },
+};
