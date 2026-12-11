@@ -1,0 +1,7 @@
+{
+  "title": "Are we at the singularity?",
+  "description": "An interactive, plain-English guide to the economics paper \"Recursive Self-Improvement and the Pace of AI Progress\": play with the numbers and see when AI capabilities could explode, settle, or be paced.",
+  "static": "public",
+  "host": "singularity.hammantlabs.com",
+  "table": false
+}

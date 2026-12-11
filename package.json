@@ -1,0 +1,12 @@
+{
+  "name": "singularity",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive explainer of the paper 'Recursive Self-Improvement and the Pace of AI Progress' (Jones et al., 2026)",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "grid": "node tools/build-grid.mjs"
+  }
+}
