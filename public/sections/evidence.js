@@ -2,6 +2,7 @@
 // projections (the paper's Figure 5) and the date of 300 by lambda (Figure 6).
 import { Plot, s, numTicks, legend, clamp } from '../lib/chart.js';
 import { COL, dial, choice, frame, trickle, fmt, loadGrid } from '../lib/ui.js';
+import { PINS, describeDial } from '../lib/explain.js';
 import { aeciPlot, seriesOf, outcome } from '../lib/aeciplot.js';
 import * as M from '../model.js';
 
@@ -20,7 +21,7 @@ export function init(section) {
   const paintBudget = frame(budget);
   const paintMine = frame(() => { mine(); c300?.render(); });
   budgetFig.querySelector('[data-controls]').append(
-    dial({ id: 'ev-lambda', sym: 'λ', label: 'Returns to research', min: 0.05, max: 1, step: 0.01, value: v.lambda, format: (x) => x.toFixed(2), lo: 'extra inputs add little', hi: 'double inputs, double progress' }, (x) => { v.lambda = x; paintBudget(); paintMine(); }).el,
+    dial({ id: 'ev-lambda', sym: 'λ', label: 'Returns to research', min: 0.05, max: 1, step: 0.01, value: v.lambda, format: (x) => x.toFixed(2), lo: 'extra inputs add little', hi: 'double inputs, double progress', paper: PINS.lambda, explain: (x) => describeDial('lambda', x) }, (x) => { v.lambda = x; paintBudget(); paintMine(); }).el,
     choice({ name: 'ev-sk', legend: 'Share of research run on compute', value: v.sK, options: [{ value: 0.5, label: '0.5' }, { value: 0.75, label: '0.75, the baseline' }, { value: 0.9, label: '0.9' }] }, (x) => { v.sK = +x; paintBudget(); refs(); }).el,
   );
 

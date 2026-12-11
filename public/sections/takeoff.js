@@ -1,6 +1,7 @@
 // "Take-off or transition?": a toy of the paper's Figure 3, in arbitrary units.
 import { Plot, s, legend } from '../lib/chart.js';
 import { COL, dial, choice, frame, fmt } from '../lib/ui.js';
+import { describeDial } from '../lib/explain.js';
 
 const A = 0.4;      // push from growing inputs
 const G0 = 0.3;     // growth rate today
@@ -30,7 +31,7 @@ export function init(section) {
 
   const signed = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}`;
   fig.querySelector('[data-controls]').append(
-    dial({ id: 'toy-b', sym: 'b', label: 'Net feedback: loop minus brake', min: -1, max: 1, step: 0.02, value: b, format: signed, say: (x) => `${signed(x)}, ${x > 0 ? 'explosive' : x < 0 ? 'settles' : 'knife edge'}`, lo: 'brake wins', hi: 'loop wins' }, (x) => { b = x; paint(); }).el,
+    dial({ id: 'toy-b', sym: 'b', label: 'Net feedback: loop minus brake', min: -1, max: 1, step: 0.02, value: b, format: signed, say: (x) => `${signed(x)}, ${x > 0 ? 'explosive' : x < 0 ? 'settles' : 'knife edge'}`, lo: 'brake wins', hi: 'loop wins', explain: (x) => describeDial('b', x) }, (x) => { b = x; paint(); }).el,
     choice({ name: 'toy-hide', legend: 'How much can you see?', value: 'all', options: [{ value: 'all', label: 'The whole path' }, { value: 'seen', label: 'Only so far' }] }, (val) => { hide = val === 'seen'; paint(); }).el,
   );
 

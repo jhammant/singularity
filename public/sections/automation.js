@@ -1,6 +1,7 @@
 // "When AI does more of the research": rising compute elasticity (the paper's Figures 7 to 9).
 import { Plot, yearTicks, numTicks, valueAt, legend } from '../lib/chart.js';
 import { COL, dial, choice, frame, trickle, fmt, loadGrid } from '../lib/ui.js';
+import { PINS, describeDial } from '../lib/explain.js';
 import { aeciPlot, seriesOf, outcome } from '../lib/aeciplot.js';
 import { dateByLambda } from './evidence.js';
 import * as M from '../model.js';
@@ -30,10 +31,11 @@ export function init(section) {
   };
   const rerun = frame(run);
 
+  const sigma = dial({ id: 'au-sigma', sym: 'σ', label: 'How easily AI replaces researchers', min: 1.02, max: 1.5, step: 0.02, value: v.sigma, format: (x) => x.toFixed(2), lo: 'barely (share rises slowly)', hi: 'easily', paper: PINS.sigma, explain: (x) => describeDial('sigma', x, { sK: v.sK0 }) }, (x) => { v.sigma = x; rerun(); });
   fig.querySelector('[data-controls]').append(
     choice({ name: 'au-c', legend: 'Scale factor c: AECI points per step of capability', value: v.c, options: [{ value: 4, label: '4' }, { value: 6, label: '6' }, { value: 8, label: '8' }] }, (x) => { v.c = +x; rerun(); }).el,
-    choice({ name: 'au-sk', legend: 'Share of research run on compute today', value: v.sK0, options: [{ value: 0.5, label: '0.5' }, { value: 0.75, label: '0.75' }, { value: 0.9, label: '0.9' }] }, (x) => { v.sK0 = +x; rerun(); drawR300(); }).el,
-    dial({ id: 'au-sigma', sym: 'σ', label: 'How easily AI replaces researchers', min: 1.02, max: 1.5, step: 0.02, value: v.sigma, format: (x) => x.toFixed(2), lo: 'barely (share rises slowly)', hi: 'easily' }, (x) => { v.sigma = x; rerun(); }).el,
+    choice({ name: 'au-sk', legend: 'Share of research run on compute today', value: v.sK0, options: [{ value: 0.5, label: '0.5' }, { value: 0.75, label: '0.75' }, { value: 0.9, label: '0.9' }] }, (x) => { v.sK0 = +x; sigma.set(v.sigma); rerun(); drawR300(); }).el,
+    sigma.el,
   );
 
   /* ---------- the share of research done by compute ---------- */

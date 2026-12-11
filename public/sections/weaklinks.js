@@ -2,6 +2,7 @@
 // surge-then-slowdown paths (Figure 11).
 import { Plot, h, s, yearTicks, numTicks, valueAt, legend } from '../lib/chart.js';
 import { COL, dial, frame, fmt, loadGrid, betaFromTable, longRunPace } from '../lib/ui.js';
+import { PINS, describeDial } from '../lib/explain.js';
 import { aeciPlot, seriesOf, outcome } from '../lib/aeciplot.js';
 import * as M from '../model.js';
 
@@ -167,9 +168,11 @@ function surge(section, v, onChange) {
     onChange();
   });
 
+  // the slow share's line quotes theta, so it repaints when theta moves
+  const slow = dial({ id: 'wl-slow', label: 'Share of research tasks that are slow', min: 0, max: 30, step: 1, value: v.slow, format: (x) => `${x}%`, lo: 'none', hi: 'nearly a third', paper: PINS.slow, explain: (x) => describeDial('slow', x, { theta: v.theta }) }, (x) => { v.slow = x; run(); });
   fig.querySelector('[data-controls]').append(
-    dial({ id: 'wl-slow', label: 'Share of research tasks that are slow', min: 0, max: 30, step: 1, value: v.slow, format: (x) => `${x}%`, lo: 'none', hi: 'nearly a third' }, (x) => { v.slow = x; run(); }).el,
-    dial({ id: 'wl-theta', sym: 'θ', label: 'How fast the slow tasks improve', min: 0, max: 1, step: 0.05, value: v.theta, format: (x) => x.toFixed(2), say: (x) => `${x.toFixed(2)}: slow tasks improve at ${Math.round(x * 100)}% of the average rate`, lo: 'not at all', hi: 'as fast as the rest' }, (x) => { v.theta = x; run(); }).el,
+    slow.el,
+    dial({ id: 'wl-theta', sym: 'θ', label: 'How fast the slow tasks improve', min: 0, max: 1, step: 0.05, value: v.theta, format: (x) => x.toFixed(2), say: (x) => `${x.toFixed(2)}: slow tasks improve at ${Math.round(x * 100)}% of the average rate`, lo: 'not at all', hi: 'as fast as the rest', paper: PINS.theta, explain: (x) => describeDial('theta', x) }, (x) => { v.theta = x; slow.set(v.slow); run(); }).el,
     h('p', { class: 'dial-note', text: 'The share is the slow tasks’ part of research spending in April 2026. θ is their improvement when AI improves 1% on average.' }),
   );
   run();
