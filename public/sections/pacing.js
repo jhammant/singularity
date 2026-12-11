@@ -5,6 +5,7 @@ import { Plot, h, s, numTicks, legend, dataTable, clamp } from '../lib/chart.js'
 import { COL, PAPER, START_DATES, startLabel, dial, choice, frame, trickle, fmt, state, setState, onState, toParams, unevenOf, policyOf, loadGrid } from '../lib/ui.js';
 import { aeciPlot, seriesOf, outcome } from '../lib/aeciplot.js';
 import * as M from '../model.js';
+import { PINS as PAPER_PINS } from '../lib/explain.js';
 
 const { C } = M;
 const POLICY_LABEL = { none: 'No pacing', freeze: 'Freeze inputs', cut: 'Halve inputs, then shrink them', wait: 'Wait before using new models', freezeWait: 'Freeze and wait' };
@@ -50,13 +51,14 @@ function explainWait(x, st = state) {
 function explainCut(x) {
   if (x === 0) return 'Compute and staff are halved on the start date, then held there.';
   const m = M.halvingTime(x) * 12;
-  return `After the first halving, compute and staff shrink ${x}% a year: they halve again every ${m < 24 ? `${fmt.n(m, 1)} months` : `${fmt.n(m / 12, m < 120 ? 1 : 0)} years`}.`;
+  const note = x === 46 ? 'The paper’s threshold for its worked example; our re-run of that example needs 46.3%, so at 46% it still runs away, in 2042 rather than 2028 (try 47%). ' : '';
+  return `${note}After the first halving, compute and staff shrink ${x}% a year: they halve again every ${m < 24 ? `${fmt.n(m, 1)} months` : `${fmt.n(m / 12, m < 120 ? 1 : 0)} years`}.`;
 }
 /* Values the paper itself uses, pinned on each dial (the `paper` option of dial()). Dial units. */
 const PINS = {
-  start: [{ value: 1, label: 'the paper’s date' }, { value: 0, label: 'today' }],
-  wait: [{ value: 0.5, label: '14-day trial' }, ...[1, 2, 3, 6, 12].map((x) => ({ value: x, label: waitWords(x) }))],
-  cut: [{ value: 0, label: 'cut and freeze' }, { value: 40, label: '40%' }, { value: 46, label: 'stops it' }, { value: 75, label: 'levels off at 246' }],
+  start: [{ value: 1, short: 'Jan 2027', label: 'the date every policy starts in the paper' }],
+  wait: PAPER_PINS.wait,
+  cut: PAPER_PINS.cut,
 };
 const startDial = (id) => dial({
   id, label: 'When does pacing start?', min: 0, max: START_DATES.length - 1, step: 1, value: startIndex(state.start),

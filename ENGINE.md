@@ -6,7 +6,7 @@
 the paper's 216 cases into `public/grid.json`. `npm test` checks both against the paper.
 
 ```bash
-npm test        # 93 tests, about 10 seconds
+npm test        # 119 tests, about 15 seconds
 npm run grid    # rebuilds public/grid.json and prints its summary (about 8 seconds)
 ```
 
