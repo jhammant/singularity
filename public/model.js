@@ -1305,3 +1305,56 @@ export const PAPER = Object.freeze({
   },
   elasticityPath: { lambda: 0.25, sK0: 0.75, c4: [0.50, 0.83], c8: [0.62, 0.80] }, // March 2024 to the newest point
 });
+
+// ---------------------------------------------------------------------------------------------------
+// Pacing that starts on another date (our extension: the paper only tests 1 January 2027)
+// ---------------------------------------------------------------------------------------------------
+
+const stopCache = new Map();
+
+/** 11 December 2026, the day after the paper: "today" on the page, and the earliest that pacing can start. */
+export const T_NOW = dateToT('2026-12-11');
+
+/**
+ * The feedback ratio of eq. 1 (with theta = 1) on date `t` of the no-policy path: { sK, beta, ratio }.
+ * With a constant elasticity sK never moves. With a rising one it is read off the path, from
+ * sK / (1 - sK) = (QK / L)^rho. Null if the path does not reach `t` (it is past its date of infinity).
+ */
+export function feedbackAt(params, t = T_NOW) {
+  const P = normParams(params);
+  const { beta } = fit(P);
+  let sK = P.sK;
+  if (P.mode !== 'constant') {
+    const a = scenario(P, { tEnd: Math.max(t, 2031) }).valueAt(t);
+    if (a == null || !Number.isFinite(a)) return null;
+    const rho = Math.abs(P.sigma - 1) < 1e-9 ? 0 : 1 - 1 / P.sigma;
+    const { A0 } = fit(P);
+    sK = sigmoid(Math.log(P.sK0 / (1 - P.sK0)) + rho * ((a - A0) / P.c + (P.gK - P.gL) * (t - T0)));
+  }
+  return { sK, beta, ratio: feedbackRatio({ lambda: P.lambda, sK, beta }) };
+}
+
+/**
+ * stopThreshold() for pacing that starts on `opts.start`, with the two cases a bare percentage hides:
+ *
+ *   { status: 'none' }           the scenario does not explode, so there is nothing to stop
+ *   { status: 'late', pct: 100 } `start` is on or after the date of infinity: no cut can come in time
+ *   { status: 'stops', pct }     the yearly decline after the 50 percent cut that stops the explosion.
+ *                                Zero if the cut and a freeze already hold it off for the 150 years the
+ *                                engine looks ahead.
+ *
+ * opts: { start = 2027, uneven }. `tInfinity` is the date of infinity without pacing. Memoised, like
+ * scenario(): each threshold takes about twenty runs.
+ */
+export function stopAt(params, opts = {}) {
+  const P = normParams(params);
+  const start = Math.max(T0, num(opts.start, C.POLICY_START));
+  const uneven = opts.uneven || null;
+  return memo(stopCache, keyOf([P, start, uneven]), 2000, () => {
+    const base = scenario(P, { uneven, tEnd: 2040 });
+    if (!base.explosive) return { status: 'none', pct: null, tInfinity: null };
+    if (start >= base.tInfinity) return { status: 'late', pct: 100, tInfinity: base.tInfinity };
+    const pct = stopThreshold(P, { start, uneven });
+    return { status: 'stops', pct: pct == null ? 0 : pct, tInfinity: base.tInfinity };
+  });
+}

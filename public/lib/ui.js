@@ -145,8 +145,22 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 
 /* ---------- the reader's scenario (shared by the playground and the pacing lab) ---------- */
 
-export const DEFAULTS = { mode: 'rising', lambda: 0.5, sK: 0.75, c: 6, sigma: 1.1, theta: 1, slow: 2, gK: 5, gL: 2, policy: 'none', wait: 3, cut: 0 };
-const LIMITS = { lambda: [0.05, 1], sK: [0.3, 0.95], c: [3, 10], sigma: [1.01, 1.5], theta: [0, 1], slow: [1, 30], gK: [1.5, 10], gL: [1, 4], wait: [0.5, 12], cut: [0, 90] };
+/**
+ * The dates pacing can start on: today (11 December 2026), then each month from January 2027, the
+ * paper's date, to January 2029. Decimal years; a month is a twelfth of a year.
+ */
+export const START_DATES = [M.T_NOW, ...Array.from({ length: 25 }, (_, k) => 2027 + k / 12)];
+/** The start date nearest to a decimal year. */
+export function snapStart(t) {
+  return START_DATES.reduce((best, d) => (Math.abs(d - t) < Math.abs(best - t) ? d : best));
+}
+/** "11 Dec 2026" for today, otherwise the month: "Jul 2027". */
+export function startLabel(t) {
+  return t < 2027 - 1e-6 ? '11 Dec 2026' : M.formatMonth(t + 0.01);
+}
+
+export const DEFAULTS = { mode: 'rising', lambda: 0.5, sK: 0.75, c: 6, sigma: 1.1, theta: 1, slow: 2, gK: 5, gL: 2, policy: 'none', wait: 3, cut: 0, start: M.C.POLICY_START };
+const LIMITS = { lambda: [0.05, 1], sK: [0.3, 0.95], c: [3, 10], sigma: [1.01, 1.5], theta: [0, 1], slow: [1, 30], gK: [1.5, 10], gL: [1, 4], wait: [0.5, 12], cut: [0, 90], start: [START_DATES[0], START_DATES[START_DATES.length - 1]] };
 const POLICIES = ['none', 'freeze', 'cut', 'wait', 'freezeWait'];
 
 const listeners = new Set();
@@ -168,16 +182,20 @@ export function unevenOf(st = state) {
   return st.mode === 'rising' && st.theta < 0.995 ? { slowShare: st.slow / 100, thetaSlow: st.theta, sigmaTau: 0.5 } : null;
 }
 export function policyOf(st = state) {
-  if (st.policy === 'freeze') return { type: 'freeze' };
-  if (st.policy === 'cut') return { type: 'cut', declinePct: st.cut };
-  if (st.policy === 'wait') return { type: 'wait', waitMonths: st.wait };
-  if (st.policy === 'freezeWait') return { type: 'freezeWait', waitMonths: st.wait };
+  const start = st.start ?? DEFAULTS.start;
+  if (st.policy === 'freeze') return { type: 'freeze', start };
+  if (st.policy === 'cut') return { type: 'cut', declinePct: st.cut, start };
+  if (st.policy === 'wait') return { type: 'wait', waitMonths: st.wait, start };
+  if (st.policy === 'freezeWait') return { type: 'freezeWait', waitMonths: st.wait, start };
   return null;
 }
 
 export function encodeState(st = state) {
   const q = new URLSearchParams();
-  for (const k of Object.keys(DEFAULTS)) if (st[k] !== DEFAULTS[k]) q.set(k, st[k]);
+  for (const k of Object.keys(DEFAULTS)) {
+    if (st[k] == null || st[k] === DEFAULTS[k]) continue;
+    q.set(k, k === 'start' ? +st.start.toFixed(4) : st[k]); // a twelfth of a year has too many decimals for a link
+  }
   q.set('v', '1');
   return q.toString();
 }
@@ -191,6 +209,7 @@ export function decodeState(hash) {
     else if (k === 'policy') { if (POLICIES.includes(v)) out.policy = v; }
     else if (LIMITS[k]) { const n = parseFloat(v); if (Number.isFinite(n)) out[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], n)); }
   }
+  if (out.start != null) out.start = snapStart(out.start);
   return out;
 }
 let hashTimer = 0;

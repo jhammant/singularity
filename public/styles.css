@@ -344,6 +344,27 @@ input[type='range']:disabled { cursor: not-allowed; }
   .t1 .paper { font-size: 0.7rem; }
   .t1 .paper-word { display: none; }
 }
+/* the later the brake: the start-date figure and its table of all 216 cases */
+.plot .late-zone { fill: var(--glow); opacity: 0.11; }
+.plot .note.late-note { fill: var(--horizon); font-weight: 650; }
+.later .plot-svg { cursor: pointer; }
+.btn + .dial-note { margin-top: 0.55rem; }
+.later-say { margin: 0.5rem 0 0.2rem; min-height: 4.6em; }
+.later-none { font-size: 0.9rem; line-height: 1.5; color: var(--ash); margin: 1rem 0 0; max-width: 44rem; }
+.later-t { overflow-x: auto; margin-top: 1.6rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.later-t table { min-width: 31rem; max-width: 52rem; }
+.later-t caption { color: var(--ink); font-weight: 600; padding-bottom: 0.6rem; }
+.later-t thead th { white-space: nowrap; }
+.later-t .whose { display: block; font-weight: 400; font-size: 0.75rem; color: var(--dim); white-space: normal; }
+.later-t .grp-row th { text-align: left; color: var(--ash); font-weight: 600; padding-top: 0.95rem; border-bottom-color: var(--axis); }
+.later-t tbody th { white-space: normal; }
+.later-t .paper { color: var(--dim); font-size: 0.75rem; display: block; }
+@media (max-width: 600px) {
+  .later-t table { min-width: 0; font-size: 0.75rem; }
+  .later-t th, .later-t td { padding: 0.35rem 0.3rem; }
+  .later-t thead th { white-space: normal; }
+  .later-t .paper-word { display: none; }
+}
 
 /* ---------- bonnet (maths) ---------- */
 .bonnet { max-width: 46rem; border-left: 2px solid var(--glow); background: linear-gradient(to right, rgb(255 176 87 / 0.07), transparent 70%); padding: 1.1rem 0 1.1rem clamp(1rem, 3vw, 1.6rem); font-size: 1rem; line-height: 1.58; }
@@ -372,6 +393,7 @@ input[type='range']:disabled { cursor: not-allowed; }
 
 .verdict { border: 1px solid rgb(255 176 87 / 0.55); border-radius: 6px; padding: clamp(1.2rem, 3.5vw, 2.4rem); background: radial-gradient(120% 90% at 50% 0%, rgb(255 176 87 / 0.1), transparent 60%), var(--deep); box-shadow: 0 -1px 0 0 var(--horizon), 0 -14px 44px -18px var(--glow); }
 .verdict-line { font-size: clamp(1.4rem, 2.7vw, 2.1rem); line-height: 1.22; letter-spacing: -0.012em; margin: 1rem 0 1.8rem; max-width: 30em; text-wrap: pretty; }
+.verdict-facts { font-size: 1.08rem; line-height: 1.58; color: #dfe2ec; max-width: 44em; margin: -0.7rem 0 1.8rem; }
 .verdict-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); }
 @media (max-width: 760px) { .verdict-cols { grid-template-columns: minmax(0, 1fr); } }
 .verdict-cols > div { border-top: 1px solid var(--axis); padding-top: 1rem; }
